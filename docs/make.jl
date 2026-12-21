@@ -24,6 +24,19 @@ import XCSP3, ConstraintProgrammingExtensions, ConstraintExplorer
 # Meta-package
 using MetaStrategist
 
+# Exercise the same code displayed in each VitePress tab.
+function check_sudoku()
+    page = joinpath(@__DIR__, "src", "constraints", "00_intro.md")
+    blocks = collect(eachmatch(r"^```julia(?: \[(\w+)\])?\n(.*?)^```"ms, read(page, String)))
+    for interface in ("Native", "MOI", "JuMP")
+        parts = [m[2] for m in blocks if isnothing(m[1]) || m[1] == interface]
+        @assert length(parts) == 5
+        Base.include_string(Module(), join(parts, "\n"), page)
+        println("Sudoku verified with ", interface)
+    end
+end
+check_sudoku()
+
 makedocs(;
     modules=[
         ConstraintCommons, PatternFolds, ConstraintDomains, Constraints, ConstraintModels,
@@ -47,25 +60,20 @@ makedocs(;
     pages=[
         "Home" => "index.md",
         "Constraint Programming" => [
-            "Foundations" => [
-                "Introduction" => "cp/00_intro.md",
-                "Variables and constraints" => "cp/10_cp101.md",
-                "Feasibility and optimality" => "cp/20_opt.md",
-                "First Julia model" => "cp/30_getting_started.md",
-                "Ecosystem" => "cp/40_ecosystem.md",
-                "XCSP3.jl" => "cp/41_xcsp3.md",
-                "ConstraintProgrammingExtensions.jl" => "cp/42_cpe.md",
-            ],
-            "Modeling and search" => [
-                "Propagation and local search" => "cp/50_advanced.md",
-                "Adapting a model" => "cp/60_applications.md",
-                "Reformulations" => "cp/70_models.md",
-                "Testing and performance" => "cp/80_tuto_xp.md",
-                "Contributing" => "cp/90_contribution.md",
-            ],
+            "What is constraint programming?" => "cp/00_intro.md",
+            "Variables, domains and constraints" => "cp/10_cp101.md",
+            "Global constraints" => "cp/15_global.md",
+            "Propagation and search" => "cp/50_advanced.md",
+            "Feasibility and optimality" => "cp/20_opt.md",
+            "Resource scheduling" => "cp/60_applications.md",
+            "Equivalent formulations" => "cp/70_models.md",
         ],
         "Modeling Toolkit" => [
-            "Introduction" => "constraints/00_intro.md",
+            "Getting started" => [
+                "Choose a tool" => "constraints/40_ecosystem.md",
+                "Sudoku in native Julia, MOI and JuMP" => "constraints/00_intro.md",
+                "Enumerate a schedule" => "constraints/30_getting_started.md",
+            ],
             "Variables and Domains" => "constraints/10_variables_and_domains.md",
             "Constraints" => [
                 "Basics" => "constraints/20_constraints.md",
@@ -79,6 +87,12 @@ makedocs(;
                 "Elementary Constraints" => "constraints/28_elementary_constraints.md",
             ],
             "Model Catalog" => "constraints/40_constraint_models.md",
+            "Exchange and validation" => [
+                "XCSP3" => "constraints/41_xcsp3.md",
+                "MOI bridges" => "constraints/42_cpe.md",
+                "Testing and performance" => "constraints/80_tuto_xp.md",
+                "Contributing" => "constraints/90_contribution.md",
+            ],
             "Internals" => [
                 "ConstraintCommons.jl" => "constraints/60_constraint_commons.md",
                 "PatternFolds.jl" => "constraints/61_pattern_folds.md",

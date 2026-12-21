@@ -5,7 +5,7 @@ start and finish. Both should accept exactly the same schedules.
 
 ## Count changes at each event
 
-For the schedule `(0, 2)`, A uses three people and B uses two.
+For the schedule (0, 2), A uses three people and B uses two.
 
 | Time | Change in demand | Load after all changes |
 |---|---|---:|
@@ -19,7 +19,7 @@ Between events the load is constant, so a long gap costs no extra checks.
 
 ## What must a translation preserve?
 
-A [bridge](42_cpe.md) may add variables. For every choice of original
+A reformulation may add variables. For every choice of original
 start times, the source schedule must be feasible exactly when **some**
 assignment of the added variables satisfies the new constraints.
 
@@ -33,4 +33,8 @@ meant to report the makespan, its reported value must match the finish time
 computed from the recovered schedule. Feasibility alone cannot establish
 that.
 
-[Compare implementations on all four assignments](80_tuto_xp.md)
+## How to choose a formulation
+
+An hourly description is easy to check by hand. A description based on events can be smaller when a schedule spans thousands of mostly idle hours. A single global constraint can expose structure that a collection of separate tests hides.
+
+To compare two models, first check whether they describe the same decisions and solutions. Then ask which deductions each permits, how many new choices it introduces and how easily a proposed answer can be explained.

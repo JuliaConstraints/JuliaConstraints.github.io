@@ -1,6 +1,6 @@
 # Enumerate a schedule in Julia
 
-We will check the four possible schedules from the [original instance](00_intro.md).
+We will check the four possible schedules from the [original instance](../cp/10_cp101.md).
 Use Julia with JuMP and ConstraintExplorer in the active environment.
 The example targets ConstraintExplorer 0.0.3.
 

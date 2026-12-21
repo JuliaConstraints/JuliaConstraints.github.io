@@ -1,48 +1,47 @@
-# How search finds a schedule
+# Propagation and search
 
-The [two-job instance](00_intro.md) has four assignments. With 30 jobs
-and two choices each, there would be over a billion. Two common approaches
-use different information to avoid visiting every assignment.
+A **propagator** examines a constraint and the current domains. It may
+remove a value when it can show that the value cannot participate in a
+solution under the current decisions. A smaller domain can trigger new
+deductions in other constraints.
 
-## Propagation and branching
+## When propagation stops
 
-**Propagation** uses constraints to rule out values given the decisions so far.
-Suppose we try starting A at 1. It occupies hours 1 and 2, using the
-entire crew. This rules out both possible starts for B. An empty domain
-means this branch is impossible.
+Three neighboring regions A, B and C form a triangle. Each neighboring
+pair must have different colors. Only red and blue are available.
 
-**Branching** splits the remaining choices into cases. Backtrack and try
-A at 0. Now B cannot start at 1, so it must start at 2. The two branches
-together establish uniqueness. How early a solver detects a contradiction
-depends on how much each rule can infer. If propagation stops with several
-values left, further decisions may still be necessary.
+Each region can initially take either color. For every red choice, each
+neighbor considered separately could be blue, and conversely. Checking
+each edge this way removes nothing. We have reached a *fixed point* for
+these checks. Is there a coloring?
 
-## Constraint-based local search
+| Decision | Consequence for B | Consequence for C | Remaining edge |
+|---|---|---|---|
+| A is red | Blue | Blue | B and C conflict |
+| A is blue | Red | Red | B and C conflict |
 
-Local search can start with a complete but infeasible assignment. A
-*neighborhood* describes the allowed changes. Here a move changes one
-start time. Score the current schedule by its largest hourly overload.
+**Branching** splits the problem into cases. **Backtracking** restores
+the choices available before a failed decision so another case can be
+tried. Both branches fail here. Since they cover every color for A, the
+triangle has no two-color solution.
 
-```@example move
-function excess(a, b)
-    load(t) = 3 * (a <= t < a + 2) + 2 * (b <= t < b + 1)
-    return maximum(t -> max(0, load(t) - 3), 0:2)
-end
-@assert excess(0, 1) == 2
-@assert excess(0, 2) == 0
-```
+With three colors, assigning red to A leaves two choices for each
+neighbor. Assigning blue to B then forces C to take the third color.
+Choosing a variable with few remaining values often exposes conflicts
+early. This *heuristic* changes the order of exploration.
 
-Moving B one hour later repairs the overload. Zero excess means the
-capacity rule holds. The score says nothing about whether a start lies
-in its domain or whether a feasible schedule finishes as early as possible.
+## Repairing a complete assignment
 
-If every available move leaves a positive score, the search may need
-to accept a worse move or restart elsewhere. Getting stuck alone gives
-no proof that the instance is infeasible.
+**Local search** starts with a complete assignment and explores nearby
+ones. A *move* might recolor a single region. A *neighborhood* is the
+set of assignments reachable by one such move.
 
-On larger schedules, changing one start only affects the old and new
-occupied intervals. An incremental evaluator can update those loads and
-undo the change if the search rejects it.
+Start with red, blue, blue. One edge conflicts. With a third color
+available, changing C to green repairs it. With only two colors,
+recoloring C merely moves the conflict to another edge.
 
-[Try local search](../solvers/50_local_search_solvers.md) ·
-[Change the scheduling problem](60_applications.md)
+Counting conflicts helps choose a move. Zero conflicts certifies a valid
+coloring. Failing to improve is inconclusive. The two-branch argument
+above explains why the two-color case is impossible.
+
+[Distinguish a feasible answer from an optimum](20_opt.md)

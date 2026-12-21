@@ -1,56 +1,164 @@
-# Introduction to basics constraint-based modeling tools
+# One Sudoku, three interfaces
 
-Constraint programming (CP) is a high-level paradigm for solving combinatorial problems, and Julia Constraints provides an efficient and flexible framework for developing constraint-based models.
+Use this page to translate the [all-different rule](../cp/15_global.md)
+into a working model. Run the shared setup, then follow the same tab
+through all three steps. Each version uses the same local search engine.
 
-All along this documentation, we will present code example base on the syntaxes of *Julia Constraints* internals (`JC-API`), of *Julia for Mathematical Programming* (`JuMP` ), of *MathOptInterface* (`MOI`), and, when relevant, of other standards such as `XCSP`.
+| Interface | What you write |
+|---|---|
+| Native | A domain for each variable and a function measuring violations |
+| MathOptInterface (MOI) | A vector of variable indices constrained to belong to a set |
+| JuMP | An indexed array of variables and a membership expression |
 
-## Terminology
+## Shared setup
 
-!!! warning
-    Terminology in Optimization varies strongly between different methods and communities. In this doc we try to be consistent with the following principles (in bold).
-    - **Constraint:** A general mathematical predicate involving variables.
-    - **Constraint Instantiation:** The application of a constraint to specific variables.
-    - **Configuration:** A specific assignment of values to the variables.
-    - **Constraint Satisfaction/Violation:** Whether a configuration meets or fails a constraint.
+A zero marks an empty cell. The given digits must stay fixed. A group
+contains the four cell indices in one row, column or box.
 
-### Constraint
+```julia
+using Random
+Random.seed!(42)
+clues = [1 0 3 4
+         3 4 0 2
+         2 1 4 0
+         0 3 2 1]
+cells = reshape(1:16, 4, 4)
+groups = [cells[i, :] for i in 1:4]
+append!(groups, [cells[:, j] for j in 1:4])
+for i in (1, 3), j in (1, 3)
+    push!(groups, vec(cells[i:i+1, j:j+1]))
+end
+choices(i) = iszero(clues[i]) ? collect(1:4) : [clues[i]]
+```
 
-**Definition:** A constraint is a formal mathematical statement that expresses a condition or a relation between a set of variables. It can be seen as a predicate that the variables must satisfy.
+For example, the first row contains cells 1, 5, 9 and 13 because Julia
+numbers matrix entries down each column. The twelve groups share the same
+sixteen variables.
 
-**Example:** Consider the constraint ``x + y \leq 10``. This constraint involves two variables, ``x`` and ``y``, and specifies that their sum must not exceed ``10``.
+## 1. Create the variables
 
-### Constraint Instantiation
+A given digit has a one-value domain. Every empty cell can take any digit
+from 1 through 4.
 
-**Definition:** A constraint instantiation refers to a specific application of a generic constraint to a particular subset of variables from a problem. It is essentially the constraint applied with the actual variables of the problem.
+::: code-group
 
-**Example:** Given the generic constraint ``x + y \leq 10``, if we have variables ``x_1`` and ``x_2`` in our problem, then the instantiated constraint would be ``x_1 + x_2 \leq 10``.
+```julia [Native]
+import LocalSearchSolvers as LS
+model = LS.model()
+for i in 1:16
+    LS.variable!(model, LS.domain(choices(i)))
+end
+```
 
-### Configuration
+```julia [MOI]
+import CBLS
+import MathOptInterface as MOI
+model = CBLS.Optimizer()
+x = MOI.add_variables(model, 16)
+for i in 1:16
+    MOI.add_constraint(model, x[i], CBLS.DiscreteSet(choices(i)))
+end
+```
 
-**Definition:** A configuration, also known as an assignment, is a specific set of values assigned to the variables in their respective domains. It represents a possible state of the variables.
+```julia [JuMP]
+using JuMP
+import CBLS
+model = Model(CBLS.Optimizer)
+@variable(model, x[i=1:16] in CBLS.DiscreteSet(choices(i)))
+```
 
-**Example:** For variables ``x`` and ``y`` with domains ``[0, 10]``, a configuration could be ``x = 3`` and ``y = 2``.
+:::
 
-### Constraint Satisfaction or Violation by a Configuration
+## 2. Require distinct values
 
-**Definition:** This refers to whether a specific configuration (set of variable assignments) satisfies or violates a given constraint instantiation. A constraint is satisfied if the configuration makes the constraint `true`; otherwise, it is violated (`false`).
+The native callback returns zero exactly when all four digits differ.
+MOI pairs each group with a set of dimension four. JuMP infers that
+dimension from the group. In both interfaces the empty exception list
+means every digit counts.
 
-**Example:** Given the constraint instantiation ``x + y \leq 10`` and the configuration ``x = 3`` and ``y = 2``, the constraint is satisfied because ``3 + 2 = 5``, which is less than or equal to 10. However, for the configuration ``x = 6`` and ``y = 5``, the constraint is violated because ``6 + 5 = 11``, which exceeds ``10``.
+::: code-group
 
-## Domain-defined variables
+```julia [Native]
+penalty(values; X) = allunique(values) ? 0.0 : 1.0
+for group in groups
+    LS.constraint!(model, penalty, group)
+end
+```
 
-In CP, variables are defined through their domain. `ConstraintDomains.jl` supports various types of domains such as discrete ones (sets, range, etc.), or continuous intervals, and custom domains.
+```julia [MOI]
+for group in groups
+    MOI.add_constraint(model, MOI.VectorOfVariables(x[group]),
+        CBLS.MOIAllDifferent(Int[], length(group)))
+end
+```
 
-## A versatile constraints' API
+```julia [JuMP]
+for group in groups
+    @constraint(model, x[group] in CBLS.AllDifferent())
+end
+```
 
-`Constraints.jl` implements a wide range of generic and core constraints, ensuring compatibility with XCSP3-core standards and providing a user-friendly interface. It includes features extracted from the learning blocks of Julia Constraints to leverage most of each constraint characteristics.
+:::
 
-## A collection of models
+## 3. Search and check the result
 
-The `ConstraintModels.jl` catalog offers a collection of predefined models and templates for constructing complex constraint satisfaction problems (CSPs) and optimization models. This resource provides reusable components to streamline the modeling process.
+Check that the search found a solution before reading the digits.
+If the budget runs out, feasibility may still be unknown.
 
-Contributions with new models are more than welcome!
+::: code-group
 
-## Internal Aspects
+```julia [Native]
+options = LS.Options(iteration=1000, time_limit=Inf,
+    print_level=:silent, log_mode=:silent, log_to_file=false,
+    progress_mode=:none, process_threads_map=Dict(1 => 1))
+solver = LS.solver(model; options)
+LS.solve!(solver)
+LS.has_solution(solver) || error("No solution found")
+grid = reshape(collect(LS.best_values(solver)), 4, 4)
+```
 
-Several internal components are crucial for the efficient functioning of Julia Constraints. `ConstraintCommons.jl` provides shared functionalities and utilities used across different parts of the framework, contributing to its robust performance and extensibility. However, it is unlikely to be of direct use to most users.
+```julia [MOI]
+MOI.set(model, MOI.Silent(), true)
+MOI.set(model, MOI.RawOptimizerAttribute("use_progress_meter"), false)
+MOI.set(model, MOI.TimeLimitSec(), nothing)
+MOI.set(model, MOI.NumberOfThreads(), 1)
+MOI.set(model, MOI.RawOptimizerAttribute("iteration"), 1000)
+MOI.optimize!(model)
+MOI.get(model, MOI.PrimalStatus()) == MOI.FEASIBLE_POINT ||
+    error("No solution found")
+grid = reshape(MOI.get(model, MOI.VariablePrimal(), x), 4, 4)
+```
+
+```julia [JuMP]
+set_silent(model)
+set_attribute(model, "use_progress_meter", false)
+set_attribute(model, JuMP.MOI.NumberOfThreads(), 1)
+unset_time_limit_sec(model)
+set_attribute(model, "iteration", 1000)
+optimize!(model)
+primal_status(model) == JuMP.MOI.FEASIBLE_POINT || error("No solution found")
+grid = reshape(value.(x), 4, 4)
+```
+
+:::
+
+Check the clues, rows, columns and boxes directly on the returned matrix.
+This independent check can catch an error in the construction of the groups.
+
+```julia
+digits(v) = sort(vec(v)) == 1:4
+@assert all(i -> clues[i] == 0 || clues[i] == grid[i], eachindex(clues))
+@assert all(digits, eachrow(grid)) && all(digits, eachcol(grid))
+@assert all(digits(grid[i:i+1, j:j+1]) for i in (1, 3), j in (1, 3))
+```
+
+| Row | First | Second | Third | Fourth |
+|---|---|---|---|---|
+| 1 | 1 | 2 | 3 | 4 |
+| 2 | 3 | 4 | 1 | 2 |
+| 3 | 2 | 1 | 4 | 3 |
+| 4 | 4 | 3 | 2 | 1 |
+
+A standard nine-by-nine Sudoku uses the same construction with 81 cells,
+nine digits, and 27 groups of nine. The boxes span three rows and three
+columns each.

@@ -1,7 +1,7 @@
 # Adapt a model to a new requirement
 
 A third job needs one person for one hour, starting at hour 2. Can we keep
-the [original schedule](00_intro.md)?
+the [original schedule](10_cp101.md)?
 
 | Job | Occupied hours | Crew |
 |---|---|---:|
@@ -9,20 +9,11 @@ the [original schedule](00_intro.md)?
 | B | 2 | 2 |
 | C | 2 | 1 |
 
-The load becomes `[3, 3, 3]`. Jobs B and C overlap, but they fit exactly.
+The crew is fully occupied for all three hours. Jobs B and C overlap, but they fit exactly.
 A blanket rule forbidding overlap would reject this valid schedule.
-The cumulative rule still works. Add one start and one column to the data.
+The **cumulative constraint** limits the sum of the demands of all jobs running at each instant.
 
-```@example jobs
-import Constraints
-capacity_ok = Constraints.concept(:cumulative)
-jobs = [2 1 1; 3 2 1]
-@assert capacity_ok([0, 2, 2]; pair_vars=jobs, op=(<=), val=3)
-@assert !capacity_ok([0, 2, 1]; pair_vars=jobs, op=(<=), val=3)
-```
-
-The second check isolates what happens if C starts an hour earlier.
-At that hour A already needs all three people.
+What if C starts an hour earlier? A already needs all three people. Adding C raises demand to four.
 
 ## When does the same rule apply?
 

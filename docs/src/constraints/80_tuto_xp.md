@@ -23,7 +23,7 @@ vec(answers)
 ```
 
 This checks one instance exhaustively. It does not cover every duration,
-capacity or number of jobs. Next try the [three-job case](60_applications.md)
+capacity or number of jobs. Next try the [three-job case](../cp/60_applications.md)
 to catch implementations that forbid all overlap.
 
 ## Choose a measurement
