@@ -49,7 +49,7 @@ features:
 <p>New to constraint programming? <a href="./cp/00_intro.html">Learn how constraints guide decisions</a>, then <a href="./constraints/30_getting_started.html">check all four schedules in Julia</a>.</p>
 
 <h2>Choose a starting point</h2>
-<p>Use each package independently or combine them. The <a href="./constraints/40_ecosystem.html">package guide</a> lists the inputs and results for each task.</p>
+<p>Use each package independently or combine them. The <a href="./constraints/40_ecosystem.html">package guide</a> lists the inputs and results for each task. Browse the <a href="./constraints/40_constraint_models.html">model catalog</a> for ready-made examples.</p>
 <ul>
 <li><strong>Model a problem.</strong> Define domains with ConstraintDomains, check rules with Constraints or store a model with ConstraintModels. <a href="./constraints/42_cpe.html">ConstraintProgrammingExtensions</a> provides constraint sets and bridges for MathOptInterface.</li>
 <li><strong>Exchange models.</strong> <a href="./learning/30_constraints_translator.html">ConstraintsTranslator</a> produces an XCSP3 instance using a formalizer you supply. <a href="./constraints/41_xcsp3.html">XCSP3</a> reads and writes instances and checks assignments.</li>

@@ -86,7 +86,6 @@ makedocs(;
                 "Graph Constraints" => "constraints/27_graph_constraints.md",
                 "Elementary Constraints" => "constraints/28_elementary_constraints.md",
             ],
-            "Model Catalog" => "constraints/40_constraint_models.md",
             "Exchange and validation" => [
                 "XCSP3" => "constraints/41_xcsp3.md",
                 "MOI bridges" => "constraints/42_cpe.md",
@@ -99,6 +98,10 @@ makedocs(;
                 "ConstraintDomains.jl" => "constraints/62_constraint_domains.md",
                 "Constraints.jl" => "constraints/63_constraints_jl.md",
             ],
+        ],
+        "Model Catalog" => [
+            "Problem formulations" => "constraints/40_constraint_models.md",
+            "Academic timetabling" => "constraints/41_academic.md",
         ],
         "Learning" => [
             "Introduction" => "learning/00_intro.md",
@@ -134,6 +137,7 @@ makedocs(;
         "API" => [
             "Public" => "api/00_public.md",
             "Full" => "api/10_full.md",
+            "ConstraintModels.jl" => "api/40_models.md",
             "XCSP3.jl" => "api/20_xcsp3.md",
             "ConstraintProgrammingExtensions.jl" => "api/30_cpe.md",
             "Constraint bridges" => "api/31_bridges.md",
