@@ -2,6 +2,13 @@
 
 Start with [CompositionalNetworks.jl](10_compositional_networks.md) to compose and inspect a scoring rule, [QUBOConstraints.jl](20_qubo_constraints.md) to encode a quadratic objective, or [ConstraintLearning.jl](90_constraint_learning.md) to fit a penalty from examples.
 
+## Offline reuse
+
+See [ConstraintLearning.jl](90_constraint_learning.md) for held-out validation,
+independent penalty libraries, versioned TOML persistence, and reloading in a
+fresh Julia session without the trainer. CompositionalNetworks records store
+portable data rather than closures or workspaces.
+
 ## Parameters
 
 

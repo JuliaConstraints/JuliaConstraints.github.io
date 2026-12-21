@@ -4,6 +4,10 @@ Translate a description and its data into one `XCSP3.Instance`. The caller
 provides a function that formalizes the description. XCSP3.jl is the only
 direct dependency.
 
+`prepare_translation` and `translate` target XCSP3 only. The package does not
+learn or load penalties, solve models, or emit MOI, JuMP, CPE, or other solver
+representations.
+
 ## Example
 
 This small formalizer recognizes one family of problems. It reads the bound

@@ -59,10 +59,10 @@ end
 score[]
 ```
 
-The example needs no separate workspace. For array workloads, store reusable
-buffers in the execution context and pass it to each phase. Give simultaneous
-executions independent mutable state. If phases hold mutable state as well,
-use independent kernels and check how external resources are copied.
+The score example needs no separate workspace. For array workloads, pass a
+caller-owned context to `execute!(prepared.kernel, context)` and store reusable
+buffers there. Preparation context is separate and cold. Give simultaneous
+executions independent contexts and kernels when phases hold mutable state.
 
 ## Check a strategy before tuning
 
@@ -79,13 +79,60 @@ saved = strategy_snapshot(plan)
 nothing # hide
 ```
 
-A snapshot records the strategy choices. Keep any application data or
-in-progress score separately.
+A snapshot records strategy choices, not application data, workspaces or
+in-progress scores; keep those separately.
 
 To measure strategy execution, prepare the strategy once and time
 `execute!(prepared.kernel, score)`. Reset the score before each sample so
 the same input reaches the kernel. Measure preparation separately when the
 strategy changes between calls. See [PerfChecker](https://perfchecker.mirageinteractive.fr/).
+
+## Choose a constraint representation
+
+`select_representation` is an optional cold step before strategy preparation.
+It loads no solver and filters by semantic identity and version, required
+exactness and backend capabilities before ranking. Candidates and the context
+are immutable named tuples; capabilities and requirements are treated as sets.
+
+```@example representation_choice
+using MetaStrategist
+
+context = (; semantic_id=:sum, version=v"1.0.0",
+    capabilities=(:cpu,), require_exact=true, evaluations=100)
+native = (; name=:native, kind=:native, semantic_id=:sum,
+    version=v"1.0.0", exactness=:exact, provenance="example",
+    incremental=false, requirements=(), preparation_cost=50.0,
+    evaluation_cost=2.0, memory=8, auxiliaries=0)
+bridge = (; name=:bridge, kind=:bridge, semantic_id=:sum,
+    version=v"1.0.0", exactness=:exact, provenance="example",
+    incremental=true, requirements=(:cpu,), preparation_cost=5.0,
+    evaluation_cost=0.5, memory=16, auxiliaries=2)
+selection = select_representation(context, (native, bridge))
+@assert selection.name === :bridge
+@assert policy(context, (native, bridge)) === :bridge
+
+plan = StrategyPlan(:sum_plan, ProblemDescriptor("sum-example"),
+    :local_search, (selection.component,); resources=(:cpu,))
+@assert only(plan.components).implementation === :bridge
+choose_native = (context, admissible) -> :native
+@assert select_representation(context, (native, bridge);
+    policy=choose_native).name === :native
+(; selected=selection.name, estimated_cost=selection.trace.estimated_cost)
+```
+
+The default policy minimizes `preparation_cost + evaluations * evaluation_cost`,
+then uses evaluation and preparation costs, memory, auxiliaries, incrementality,
+exactness and lexical name as tie-breakers. Native kind has no implicit
+preference, and the evaluation count can change the choice. A custom policy
+receives only admissible candidates sorted by name and must return one of their
+names as a `Symbol`; an empty admissible set or an invalid result is an error.
+
+The returned `component` can be inserted directly into a `StrategyPlan`, as
+above. The deterministic `trace` records the normalized context, every candidate
+and rejection reason, eligible names, and the selected identity, version,
+requirements, costs and provenance. Replaying normalized inputs and a
+deterministic policy reproduces the selection and trace without implicit
+learning. Selection chooses a representation; it does not execute it.
 
 ## API
 

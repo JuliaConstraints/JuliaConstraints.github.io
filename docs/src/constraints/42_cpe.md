@@ -4,6 +4,30 @@ A constraint bridge translates a function and a set into constraints the
 underlying MathOptInterface model accepts. You can inspect the resulting
 model without installing a solver.
 
+## XCSP3 and solver routes
+
+CPE provides native MOI sets for global constraints and bridges for targets
+that need a reformulation. For an XCSP3 instance, load
+`ConstraintProgrammingExtensions` and `MathOptInterface`, then assign
+`built = XCSP3.cpe_model(instance)`. The returned named tuple contains `model`,
+`variables`, and `constraints`; decision variables remain in MOI functions,
+not in the sets. This route preserves supported global constraints when the
+target accepts them and does not lower objectives.
+
+Copy the model once with `MOI.copy_to(target, built.model)`. The copy remaps
+variables, objectives, and auxiliary variables; retain the returned mapping
+when source names are needed. For JuMP, use
+`XCSP3.jump_model(instance; profile=:cpe)` to perform the same copy and expose
+`model[:decision_variables]`. The default JuMP route uses MOI lowering instead.
+See [XCSP3 routes](41_xcsp3.md) for the native and optional alternatives.
+
+For a custom local-search penalty in JuMP, load `JuMP` and `CBLS`, then use
+`CBLS.Penalty(f)`. Its MOI carrier is `CBLS.MOIPenalty(f, dimension)`. The
+callback returns a nonnegative number, with zero denoting satisfaction. Pass
+the same `Constraints.PenaltyLibrary` to native and CBLS models with
+`penalties=library`; `penalty_policy=policy` is optional. See
+[Constraints.jl](63_constraints_jl.md) for selection and migration.
+
 ## Reformulate a vector equality
 
 Here three affine expressions must all have the same value. The bridge

@@ -1,8 +1,84 @@
 # LocalSearchSolvers.jl
 
 LocalSearchSolvers explores candidate assignments by making local changes.
-A constraint reports a nonnegative violation. Zero means the assignment
-satisfies that constraint. An objective ranks feasible assignments.
+A penalty returns a finite, nonnegative score. For an exact penalty, zero means
+satisfaction; a surrogate only guides search. An objective ranks feasible
+assignments.
+
+## Penalty callbacks and libraries
+
+A direct function or compiled composition passed to `constraint!` bypasses
+catalogue lookup. For semantic constraints, `Constraints.PenaltyLibrary` is an
+independent catalogue. Entries are matched by semantic identity and version,
+variant, parameter signature, arity and domain. Selection happens once when the
+constraint is posted, before candidate evaluation.
+
+```@example ls_library
+using Constraints
+import LocalSearchSolvers as LS
+
+function duplicates(values; X=nothing)
+    Float64(length(values) - length(unique(values)))
+end
+
+library = PenaltyLibrary()
+register_penalty!(library, :all_different, :duplicates, duplicates;
+    arity=3, exactness=:exact, preferred=true)
+policy = (context, candidates) -> argmin(c ->
+    (c.evaluation_cost, c.preparation_cost, string(c.name)), candidates).name
+
+m = LS.model(; penalties=library, penalty_policy=policy)
+vars = [LS.variable!(m, LS.domain(1:4)) for _ in 1:3]
+constraint_id = LS.constraint!(m, :all_different, vars)
+selected = LS.penalty_selection(m, constraint_id)
+@assert selected.candidate.name === :duplicates
+@assert iszero(LS.compute_costs(m, [1, 2, 3], nothing))
+@assert LS.compute_costs(m, [1, 1, 3], nothing) > 0
+(; constraint=constraint_id, penalty=selected.candidate.name)
+```
+
+Use `LS.constraint!(m, :all_different, vars; profile=:duplicates)` to force a
+compatible entry. An explicit profile takes precedence over the policy; the
+policy takes precedence over `preferred=true`. Without a match, the standard
+native penalty remains in use. An explicitly forced incompatible profile throws
+`ArgumentError`.
+
+Functions and compositions registered directly default to `exactness=:surrogate`.
+Non-exact selections are guarded by the original Boolean concept, so a surrogate
+cannot certify satisfaction or change the objective. Use `:exact` only when the
+zero set is known for the declared signature and domain; it is exact for the
+parameter-free all-different callback above. Registered profiles and portable
+compositions can be saved with `save_penalties` and restored with
+`load_penalties`; opaque functions are memory-only, and workspaces are never
+serialized.
+
+## From XCSP3 to a native model
+
+Load XCSP3 to use its optional adapter. The example uses a three-variable
+permutation and records the choice made when the constraint is posted.
+
+```@example ls_library
+import XCSP3, MetaStrategist
+
+instance = XCSP3.parse_instance("""
+    <instance format="XCSP3" type="CSP">
+      <variables><array id="x" size="[3]">1..3</array></variables>
+      <constraints><allDifferent>x[]</allDifferent></constraints>
+    </instance>
+    """)
+native = LS.model(instance; penalties=library,
+    penalty_policy=MetaStrategist.select_representation, penalty_evaluations=100)
+choice = LS.penalty_selection(native, 1)
+@assert choice.decision.trace.context.evaluations == 100
+@assert LS.compute_costs(native, [2, 3, 1], nothing) == 0
+choice.candidate.name
+```
+
+The same library works through CBLS. The native path requires only
+LocalSearchSolvers and XCSP3 for a model with default penalties.
+Bounded real variables are supported for affine satisfaction problems,
+including open intervals. The adapter rejects real objectives, unbounded
+domains and nonlinear real expressions.
 
 ## Run a search
 
@@ -41,8 +117,9 @@ assignment = collect(LS.best_values(s))
 ```
 
 The constraint callback receives its scoped values in variable order.
-Accept the keyword `X` even if you ignore it. Treat the values as read-only
-and keep neither argument after the callback returns.
+Accept the keyword `X` when using scratch; plain one-argument functions are
+adapted automatically. Treat values as read-only and keep neither argument after the
+callback returns.
 
 ## Repeat a search
 
@@ -59,6 +136,33 @@ LS.solve!(s)
 Check `has_solution` before using a candidate as feasible. A finite search
 budget gives no guarantee of optimality. For long-lived results, copy the
 values you need. Use a deep copy if values themselves contain mutable data.
+
+## Reuse workspaces safely
+
+A callback may declare `X` for borrowed, trajectory-owned scratch. Treat
+`values` as read-only. Initialize scratch cells before reading them, and retain
+neither `values` nor `X` after the callback returns. Plain one-argument
+functions are adapted automatically.
+
+For compiled compositions, the required workspace is determined before search:
+
+| Kind | Reused storage |
+| --- | --- |
+| `:none` | No scratch buffer is needed. |
+| `:matrix` | A matrix with rows for the constraint scope and the declared columns. |
+| `:events` | Event storage with capacity based on twice the constraint arity. |
+
+Event buffers can be shared by constraints of the same arity within one
+trajectory, but not across trajectories. Do not pass `X` as a composition
+parameter: it is reserved for the search trajectory. Workspaces are not part of
+a saved penalty library.
+
+Repeated `solve!` calls reuse compatible private buffers on the same solver,
+but each call starts a new search with fresh assignment and cost caches. Use
+independent solvers for concurrent searches. Continuing one trajectory across
+budgets requires the optional prepared-unit API (`prepare_unit`, `run_episode!`
+and `reset_unit!`) with MetaStrategist loaded; ordinary `solve!` does not resume
+that trajectory.
 
 ## Measure a repeated search
 

@@ -22,6 +22,32 @@ map(semantic_id, model.constraints)
 Use `read_instance(path)` when the source is a file. Parse once if you intend
 to check several assignments against the same model.
 
+## Choose a route
+
+Parsing, writing, and assignment verification are native XCSP3 operations.
+They do not require MOI, JuMP, ConstraintProgrammingExtensions (CPE), CBLS,
+or a solver. Optional integrations are enabled by loading the corresponding
+package; they do not change the parsed instance.
+
+| Route | API | Result and requirements |
+|---|---|---|
+| Native local search | `LocalSearchSolvers.model(model)` | Load `LocalSearchSolvers` and `XCSP3`. Build a finite integer model directly, without MOI, JuMP, CPE, or CBLS. Simple `allDifferent` and `sum` constraints use native semantic penalties; other prepared forms use XCSP3 predicates. |
+| MOI | `XCSP3.moi_model(model)` | Load `MathOptInterface`. Return a model, source-variable mapping, profiles used, and tuple count without running an optimizer. |
+| JuMP | `XCSP3.jump_model(model)` | Load `JuMP` and `MathOptInterface`. Copy the MOI model with `MOI.copy_to`; access source variables through `model[:decision_variables]`. |
+| CPE | `XCSP3.cpe_model(model)` | Load `ConstraintProgrammingExtensions` and `MathOptInterface`. Return a `MOI.Utilities.UniversalFallback` with native CPE sets and source variable and constraint mappings. |
+
+With CPE loaded, use `profile=:cpe` with `jump_model` to preserve global constraints through
+CPE sets when the target accepts them. Otherwise JuMP reuses the MOI route.
+The MOI and JuMP routes currently accept finite integer CSP and COP models;
+real, graph, set, symbolic, and temporal variables are rejected. A COP lowered
+to MOI must have a scalar objective. The CPE route does not lower objectives.
+
+For native local search, set `max_assignments`, `max_variables`, or
+`max_domain_values` to bound preparation. Pass `penalties=library` and an
+optional `penalty_policy=policy` to select from a `Constraints.PenaltyLibrary`.
+See [Constraints.jl](63_constraints_jl.md) for penalty migration and library
+persistence, and [MOI bridges](42_cpe.md) for copying CPE models to a target.
+
 ## Verify assignments
 
 Pass a dictionary indexed by variable name. Compare a known valid assignment
