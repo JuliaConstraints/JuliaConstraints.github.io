@@ -2,8 +2,6 @@
 using Documenter
 using DocumenterVitepress
 
-# Pedrformance checking tools
-using PerfChecker
 
 # Constraints
 using ConstraintCommons
@@ -21,25 +19,27 @@ using ConstraintLearning
 # Solvers
 using LocalSearchSolvers
 using CBLS
-using ConstraintExplorer
+import XCSP3, ConstraintProgrammingExtensions, ConstraintExplorer
 
 # Meta-package
 using MetaStrategist
 
 makedocs(;
     modules=[
-        PerfChecker,
         ConstraintCommons, PatternFolds, ConstraintDomains, Constraints, ConstraintModels,
         CompositionalNetworks, QUBOConstraints, ConstraintsTranslator, ConstraintLearning,
-        LocalSearchSolvers, CBLS, ConstraintExplorer,
+        LocalSearchSolvers, CBLS, XCSP3, ConstraintProgrammingExtensions, ConstraintExplorer,
         MetaStrategist,
     ],
     authors="Julia Constraints et al.",
-    repo="https://github.com/JuliaConstraints/JuliaConstraints.github.io",
+    remotes=nothing,
     sitename="Julia Constraints",
     format=DocumenterVitepress.MarkdownVitepress(
         repo="https://github.com/JuliaConstraints/JuliaConstraints.github.io",
         devurl="dev",
+        devbranch="main",
+        inventory_version="dev",
+        install_npm=get(ENV, "DOCS_EXTERNAL_NPM", "false") != "true",
         deploy_url="https://juliaconstraints.github.io/",
         description="Resources about Constraint Programming in Julia",
         # build_vitepress=false
@@ -47,18 +47,20 @@ makedocs(;
     pages=[
         "Home" => "index.md",
         "Constraint Programming" => [
-            "Part 1: Basics" => [
+            "Foundations" => [
                 "Introduction" => "cp/00_intro.md",
-                "CP 101" => "cp/10_cp101.md",
-                "Optimization(s)?" => "cp/20_opt.md",
-                "Getting Started" => "cp/30_getting_started.md",
+                "Variables and constraints" => "cp/10_cp101.md",
+                "Feasibility and optimality" => "cp/20_opt.md",
+                "First Julia model" => "cp/30_getting_started.md",
                 "Ecosystem" => "cp/40_ecosystem.md",
+                "XCSP3.jl" => "cp/41_xcsp3.md",
+                "ConstraintProgrammingExtensions.jl" => "cp/42_cpe.md",
             ],
-            "Part 2: Advanced" => [
-                "CP Techniques" => "cp/50_advanced.md",
-                "Applications" => "cp/60_applications.md",
-                "Models" => "cp/70_models.md",
-                "Tutorials&XP" => "cp/80_tuto_xp.md",
+            "Modeling and search" => [
+                "Propagation and local search" => "cp/50_advanced.md",
+                "Adapting a model" => "cp/60_applications.md",
+                "Reformulations" => "cp/70_models.md",
+                "Testing and performance" => "cp/80_tuto_xp.md",
                 "Contributing" => "cp/90_contribution.md",
             ],
         ],
@@ -115,23 +117,18 @@ makedocs(;
                 "MetaStrategist.jl" => "solvers/80_meta_strategist.md",
             ],
         ],
-        "Performance Checking" => [
-            "PerfChecker.jl" => "perf/00_perf_checker.md",
-            "Tutorial" => "perf/10_tutorial.md",
-            "Interface" => "perf/20_perf_interface.md",
-            "BenchmarkToolsExt" => "perf/30_benchmark_ext.md",
-            "ChairmarksExt" => "perf/40_chairmarks_ext.md",
-            "API" => "perf/90_api.md"
-        ],
         "API" => [
             "Public" => "api/00_public.md",
             "Full" => "api/10_full.md",
+            "XCSP3.jl" => "api/20_xcsp3.md",
+            "ConstraintProgrammingExtensions.jl" => "api/30_cpe.md",
+            "Constraint bridges" => "api/31_bridges.md",
         ],
     ],
-    warnonly=true,
+    warnonly=false,
 )
 
-deploydocs(;
+get(ENV, "CI", "false") == "true" && deploydocs(;
     repo="https://github.com/JuliaConstraints/JuliaConstraints.github.io",
     target="build",
     branch="gh-pages",

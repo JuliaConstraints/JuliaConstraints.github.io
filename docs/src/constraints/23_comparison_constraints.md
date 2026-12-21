@@ -32,13 +32,11 @@ model = Model(CBLS.Optimizer)
 @constraint(model, X in AllDifferent())
 @constraint(model, Y in AllDifferent(; vals = [0]))
 JuMP.optimize!(model)
-@info "All Different" value.(X) value.(Y)
+if has_values(model)
+    @info "All Different" value.(X) value.(Y)
+end
 
 # Note that this example gives a solution for the all_different constraint.
-```
-
-```julia [MOI]
-# TODO: How to handle intention in JuMP/MOI
 ```
 
 :::
@@ -59,8 +57,8 @@ c = x -> Constraints.xcsp_all_equal(
     list = x
 )
 
-@info c([1, 1, 1, 1]) # false
-@info c([1, 2, 3, 4]) # true
+@info c([1, 1, 1, 1]) # true
+@info c([1, 2, 3, 4]) # false
 ```
 
 ```julia [JuMP]
@@ -70,13 +68,11 @@ model = Model(CBLS.Optimizer)
 @variable(model, 0≤X[1:4]≤4, Int)
 @constraint(model, X in AllEqual())
 JuMP.optimize!(model)
-@info "All Equal" value.(X)
+if has_values(model)
+    @info "All Equal" value.(X)
+end
 
 # Note that this example gives a solution for the all_equal constraint.
-```
-
-```julia [MOI]
-# TODO: How to handle intention in JuMP/MOI
 ```
 
 :::
@@ -112,11 +108,9 @@ model = Model(CBLS.Optimizer)
 @constraint(model, X in Ordered())
 @constraint(model, Y in Ordered(; op = <))
 JuMP.optimize!(model)
-@info "Ordered" value.(X) value.(Y)
-```
-
-```julia [MOI]
-# TODO: How to handle intention in JuMP/MOI
+if has_values(model)
+    @info "Ordered" value.(X) value.(Y)
+end
 ```
 
 :::

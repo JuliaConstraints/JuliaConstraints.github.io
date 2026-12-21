@@ -6,7 +6,33 @@ CurrentModule = ConstraintDomains
 
 *ConstraintDomains.jl* is the standard way to define variables and explore domains in the *Julia Constraints* ecosystem. This package can be used to specify both discrete and continuous domains. Explorations features are primarily related to learning about constraints, aka constraint learning.
 
-Most users should use it through JuMP/MOI interfaces.
+Use domains directly for membership and sampling, or through JuMP and MathOptInterface when building models.
+
+## Repeated sampling
+
+```julia
+using ConstraintDomains, Random
+layout = prepare_domains(Int, (domain(1:5), domain(8:16)))
+rng = Xoshiro(42)
+draw = sample_domains!(rng, layout)
+@assert accepts_assignment(layout, draw)
+```
+
+The next automatic draw overwrites the borrowed vector. Copy it to retain a snapshot. For concurrent draws on one unchanged layout, supply an independent destination and RNG per task.
+
+When comparing samplers, measure the first draw separately. For repeated draws,
+prepare the layout once, warm it up and measure `sample_domains!(rng, layout)`.
+Include a copy in the measurement only if your application retains each draw.
+See the [PerfChecker guide](https://perfchecker.mirageinteractive.fr/guide/overview.html)
+for configuring a measurement.
+
+```@docs; canonical=false
+PreparedDomains
+prepare_domains
+sample_domains!
+accepts_assignment
+replace_domain!
+```
 
 ## Commons
 
@@ -25,7 +51,6 @@ to_domains
 Base.in
 Base.rand
 Base.isempty
-Base.rand
 Base.string
 ```
 
@@ -48,7 +73,6 @@ domain_size
 merge_domains
 intersect_domains
 intersect_domains!
-size
 ```
 
 ### Extension to Base module
@@ -81,7 +105,6 @@ domain_size
 add!
 merge_domains
 intersect_domains
-size
 ```
 
 ### Extension to Base module

@@ -4,21 +4,24 @@
 CurrentModule = CompositionalNetworks
 ```
 
-The `layer.jl` file defines a `Layer` structure and several associated functions for manipulating and interacting with this structure in the context of an Interpretable Compositional Network (ICN).
+A layer holds a catalogue of operations. Its `fn` field contains callable
+functions. A mutually exclusive layer requires exactly one selected
+operation. The default transformation layer can select several.
 
-The `Layer` structure is used to store a `LittleDict` of operations that can be selected during the learning phase of an ICN. Each layer can be exclusive, meaning only one operation can be selected at a time. This is particularly useful in the context of ICNs, which are used to learn alternative expressions for highly combinatorial functions, such as those found in Constraint-based Local Search solvers.
+```@example layers
+using CompositionalNetworks
+@assert !Transformation.mutex
+@assert Arithmetic.mutex
+[(layer.name, length(layer.fn), layer.mutex)
+ for layer in (Transformation, Arithmetic, Aggregation, Comparison)]
+```
+
+The standard scoring pipeline goes from [transformations](12_transformation.md)
+through [arithmetic](13_arithmetic.md) and [aggregation](14_aggregation.md)
+to [comparison](15_comparison.md). Layer selection determines which keyword
+parameters the resulting score needs.
 
 ```@docs; canonical=false
-Layer
-functions
-Base.length(layer::Layer)
-exclu
-symbol
-nbits_exclu
-show_layer
-selected_size
-is_viable
-generate_inclusive_operations
-generate_exclusive_operation
-generate_weights
+AbstractLayer
+LayerCore
 ```

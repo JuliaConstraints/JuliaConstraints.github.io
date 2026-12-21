@@ -6,6 +6,8 @@
 
 *A Toolkit for Constraint Programming in Julia!*
 
+**Mirage Interactive** leads the development of Julia Constraints.
+
 The [Julia Constraints](https://github.com/JuliaConstraints) organization serves as a hub for resources to create, understand, and solve optimization through the lens of Constraint Programming.  Our goal is to make Constraint Programming accessible and efficient for users at all levels of expertise, by providing a comprehensive suite of tools.
 
 Most tools integrate seamlessly with [JuMP](https://jump.dev/), a popular Julia package for mathematical optimization.
@@ -23,11 +25,12 @@ The foundation of common packages that provide essential features for constraint
 
 ### Learning and Translation Tools
 
-A collection that bridges the gap between the ease of modeling and computational efficacy. These tools learn from constraints or convert natural language problems into constraint programming solutions, requiring minimal input from the user beyond the model itself.
+Use a learned penalty to score assignments, or translate descriptions and data into a model for further processing.
 
 - **[CompositionalNetworks.jl](https://github.com/JuliaConstraints/Compositionalnetworks.jl)** provides interpretable compositional networks (*ICN*), a combinatorial variant of neural networks that allows the user to obtain interpretable results, unlike regular artificial neural networks.
 - **[QUBOConstraints.jl](https://github.com/JuliaConstraints/QUBOConstraints.jl)** is a package that can (automatically) learn QUBO matrices from optimization constraints.
-- **ConstraintsTranslator.jl** (tentative name, WIP) is a tool for converting problems expressed in natural language into optimization models.
+- **[ConstraintsTranslator.jl](https://github.com/JuliaConstraints/ConstraintsTranslator.jl)** translates descriptions and data into XCSP3 instances with a caller-supplied formalizer.
+- **[XCSP3.jl](https://github.com/JuliaConstraints/XCSP3.jl)** reads and writes instances and checks assignments.
 - **[ConstraintLearning.jl](https://github.com/JuliaConstraints/ConstraintLearning.jl)** is a common interface that integrates the various components outlined above.
 
 ### Solvers
@@ -37,7 +40,7 @@ We offer a variety of solvers, from native Julia solvers to interfaces with JuMP
 - **[LocalSearchSolvers.jl](https://github.com/JuliaConstraints/LocalSearchSolvers.jl)** is a Julia native framework to (semi-)automatically build Constraint-based Local Search solvers. It serves as a basic for the experimental design or core and learning oriented packages in Julia Constraints.
 - **[CBLS.jl](https://github.com/JuliaConstraints/CBLS.jl)** a MOI/JuMP interface for the above framework!
 - **[CPLEXCP.jl](https://github.com/JuliaConstraints/CPLEXCP.jl)** a Julia interface for CPLEX CP Optimizer.
-- **[Chuffed.jl](https://github.com/JuliaConstraints/Chuffed.jl)** a wrapper for the constraint-programming solver Chuffed to Julia.
+- **[ConstraintExplorer.jl](https://github.com/JuliaConstraints/ConstraintExplorer.jl)** enumerates finite configurations or checks supplied candidates through JuMP.
 - **[JaCoP.jl](https://github.com/JuliaConstraints/JaCoP.jl)** a Julia interface for the JaCoP constraint-programming solver.
 
 #### JuMP extras
@@ -49,19 +52,15 @@ Constraint Programming is slowly making steps into the main JuMP components. How
 
 #### Meta-solving
 
-**MetaStrategist.jl** is a meta-solving package in its formative stages, which aims to harness the strengths of CP and JuMP. Its goal is to formulate tailored strategies that take into consideration the unique hardware and software resources at hand, offering a new horizon in problem-solving efficiency and adaptability. Stay tuned!
+**MetaStrategist.jl** prepares reusable strategies from application-defined phases.
 
-### Performance related tools
 
-We've made a tool for cross-version performance checking that ensures the high efficiency and reliability of our solutions. By facilitating clear and simple performance evaluations, **[PerfChecker.jl](https://github.com/JuliaConstraints/PerfChecker.jl)** enhances both development and maintenance, contributing to the overall health and progress of Julia (Constraints)'s growing library of resources.
+For timing and allocation measurements, see the [PerfChecker documentation](https://perfchecker.mirageinteractive.fr/).
 
-## Contributors Page
+## Contributors
 
-### Acknowledgments
+We thank the [JuMP-dev community](https://jump.dev/) and the developers and researchers who contribute code, examples and documentation.
 
-The Julia Constraints community would not be where it is today without the collective efforts of many talented individuals and organizations. We extend our heartfelt thanks to:
+### Past contributors
 
-- **[IIJ Research Lab](https://www.iijlab.net/en/)**: The driving force behind more than half of this project!
-- **[JuMP-dev Community](https://jump.dev/)**: For their extensive contributions to the development of our packages.
-- **Individual Contributors**: Numerous developers and researchers who have dedicated their time and skills to enhance our tools.
-
+We thank [IIJ Research Lab](https://www.iijlab.net/en/) for its contributions to the early development of Julia Constraints.

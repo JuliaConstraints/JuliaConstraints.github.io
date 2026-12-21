@@ -11,7 +11,7 @@ export default defineConfig({
   lastUpdated: true,
   cleanUrls: true,
   outDir: 'REPLACE_ME_DOCUMENTER_VITEPRESS', // This is required for MarkdownVitepress to work correctly...
-  head: [['link', { rel: 'icon', href: 'REPLACE_ME_DOCUMENTER_VITEPRESS_FAVICON' }]],
+  head: [['link', { rel: 'icon', href: '/logo.png' }]],
   ignoreDeadLinks: true,
 
   markdown: {
@@ -36,7 +36,7 @@ export default defineConfig({
     },
     nav: 'REPLACE_ME_DOCUMENTER_VITEPRESS',
     sidebar: 'REPLACE_ME_DOCUMENTER_VITEPRESS',
-    editLink: 'REPLACE_ME_DOCUMENTER_VITEPRESS',
+    editLink: { pattern: 'https://github.com/JuliaConstraints/JuliaConstraints.github.io/edit/main/docs/src/:path' },
     socialLinks: [
       { icon: 'github', link: 'REPLACE_ME_DOCUMENTER_VITEPRESS' }
     ],

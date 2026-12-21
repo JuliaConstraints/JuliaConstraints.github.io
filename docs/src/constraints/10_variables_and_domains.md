@@ -81,28 +81,20 @@ d2 = domain(0.4:0.1:1.3)
 ```
 
 ```julia [CBLS-JuMP]
-## To be implemented
-# using CBLS, JuMP
-
-# m = JuMP.Model(CBLS.Optimizer)
-
-# @variable(m, 1 ≤ x1 ≤ 5, Int) # Consecutive integers are interpreted as range
-# @variable(m, x2 in RangeSet(0.4:0.1:1.3))
+using CBLS, JuMP
+model = Model(CBLS.Optimizer)
+@variable(model, 1 <= x1 <= 5, Int)
+@variable(model, x2 in DiscreteSet(0.4:0.1:1.3))
 ```
 
 ```julia [CBLS-MOI]
-## To be implemented
-# using CBLS
-# import MathOptInterface as MOI
-
-# optimizer = CBLS.Optimizer()
-
-# v1 = MOI.add_variable(optimizer)
-# MOI.add_constraint(optimizer, v1, MOI.RangeSet(1:5))
-
-# v2 = MOI.add_variable(optimizer)
-
-# MOI.add_constraint(optimizer, v1, MOI.RangeSet(0.4:0.1:1.3))
+using CBLS
+import MathOptInterface as MOI
+optimizer = CBLS.Optimizer()
+for values in (1:5, 0.4:0.1:1.3)
+    x = MOI.add_variable(optimizer)
+    MOI.add_constraint(optimizer, x, CBLS.DiscreteSet(values))
+end
 ```
 
 :::
@@ -122,17 +114,23 @@ Numerous problems cannot be challenged without expressing at least part of their
 ```julia [JC-API]
 using ConstraintDomains, Intervals
 
-d1 = domain(Interval{Open,Closed}(3.2, true), (42, false))
+d1 = domain(Interval{Open,Closed}(3.2, 42.0))
 d2 = domain(3.2..42)
 d3 = domain([3.2..42, 63.2..324.1])
 ```
 
 ```julia [CBLS-JuMP]
-## see MOI.Interval
+using CBLS, JuMP
+model = Model(CBLS.Optimizer)
+@variable(model, 3.2 <= x <= 42.0)
 ```
 
 ```julia [CBLS-MOI]
-## see MOI.Interval
+using CBLS
+import MathOptInterface as MOI
+optimizer = CBLS.Optimizer()
+x = MOI.add_variable(optimizer)
+MOI.add_constraint(optimizer, x, MOI.Interval(3.2, 42.0))
 ```
 
 :::
