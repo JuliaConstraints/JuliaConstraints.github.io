@@ -1,16 +1,17 @@
-# ConstraintDomains.jl: Defining Variables and Exploring Domains
+# ConstraintDomains.jl
 
 ```@meta
 CurrentModule = ConstraintDomains
 ```
 
-*ConstraintDomains.jl* is the standard way to define variables and explore domains in the *Julia Constraints* ecosystem. This package can be used to specify both discrete and continuous domains. Explorations features are primarily related to learning about constraints, aka constraint learning.
-
-Use domains directly for membership and sampling, or through JuMP and MathOptInterface when building models.
+A domain specifies the values a variable may take. A discrete domain can
+represent a choice of shifts. A continuous domain can represent the time
+a job starts. Checking a value against its domain is independent of
+checking constraints between variables.
 
 ## Repeated sampling
 
-```julia
+```@example sampling
 using ConstraintDomains, Random
 layout = prepare_domains(Int, (domain(1:5), domain(8:16)))
 rng = Xoshiro(42)
@@ -54,15 +55,6 @@ Base.isempty
 Base.string
 ```
 
-### Performances
-
-```@raw html
-<div style="display: flex; justify-content: space-between;">
-  <img src="https://github.com/JuliaConstraints/Benchmarks/blob/main/ConstraintDomains/visuals/bench_evolution_common.png?raw=true" alt="Bench Evolution Common" style="width:48%;"/>
-  <img src="https://github.com/JuliaConstraints/Benchmarks/blob/main/ConstraintDomains/visuals/chair_evolution_common.png?raw=true" alt="Chair Evolution Common" style="width:48%;"/>
-</div>
-```
-
 ## Continuous
 
 ```@docs; canonical=false
@@ -82,15 +74,6 @@ Base.length
 Base.rand
 Base.in
 Base.string
-```
-
-### Performances
-
-```@raw html
-<div style="display: flex; justify-content: space-between;">
-  <img src="https://github.com/JuliaConstraints/Benchmarks/blob/main/ConstraintDomains/visuals/bench_evolution_continuous.png?raw=true" alt="Bench Evolution Continuous" style="width:48%;"/>
-  <img src="https://github.com/JuliaConstraints/Benchmarks/blob/main/ConstraintDomains/visuals/chair_evolution_continuous.png?raw=true" alt="Chair Evolution Continuous" style="width:48%;"/>
-</div>
 ```
 
 ## Discrete
@@ -118,15 +101,6 @@ Base.in
 Base.string
 ```
 
-### Performances
-
-```@raw html
-<div style="display: flex; justify-content: space-between;">
-  <img src="https://github.com/JuliaConstraints/Benchmarks/blob/main/ConstraintDomains/visuals/bench_evolution_discrete.png?raw=true" alt="Bench Evolution Discrete" style="width:48%;"/>
-  <img src="https://github.com/JuliaConstraints/Benchmarks/blob/main/ConstraintDomains/visuals/chair_evolution_discrete.png?raw=true" alt="Chair Evolution Discrete" style="width:48%;"/>
-</div>
-```
-
 ## General
 
 ```@docs; canonical=false
@@ -136,20 +110,16 @@ Base.convert
 
 ## Exploration
 
+Complete exploration visits the product of the domains. Sampling can
+reduce the work, but a sample containing no solution cannot establish
+infeasibility. The [ConstraintExplorer example](../solvers/40_constraint_explorer.md)
+shows how to check specific assignments in JuMP.
+
 ```@docs; canonical=false
 Explorer
 ExploreSettings
 explore!
 explore
-```
-
-### Performances
-
-```@raw html
-<div style="display: flex; justify-content: space-between;">
-  <img src="https://github.com/JuliaConstraints/Benchmarks/blob/main/ConstraintDomains/visuals/bench_evolution_explore.png?raw=true" alt="Bench Evolution Exploration" style="width:48%;"/>
-  <img src="https://github.com/JuliaConstraints/Benchmarks/blob/main/ConstraintDomains/visuals/chair_evolution_explore.png?raw=true" alt="Chair Evolution Exploration" style="width:48%;"/>
-</div>
 ```
 
 ## Parameters
