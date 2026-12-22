@@ -14,6 +14,17 @@ that need a reformulation. For an XCSP3 instance, load
 not in the sets. This route preserves supported global constraints when the
 target accepts them and does not lower objectives.
 
+XCSP3-specific sets and bridges live in the optional XCSP3 extension.
+Loading it leaves your optimizer unchanged. If a target needs a reformulation,
+register only the families it can use. For example, to enable table bridges
+on an MOI bridge optimizer, call
+`XCSP3.register_cpe_bridges!(target; families=(:table, :short_table))`.
+Use `XCSP3.cpe_bridge_families()` to list all eight families.
+
+Check that the backend supports the resulting constraints. For example,
+a cardinality reformulation may need `Count`. With CPE 0.8.0, some further
+reformulations to mixed-integer constraints are unavailable.
+
 Copy the model once with `MOI.copy_to(target, built.model)`. The copy remaps
 variables, objectives, and auxiliary variables; retain the returned mapping
 when source names are needed. For JuMP, use
@@ -55,7 +66,7 @@ length(rows)
 
 The assignment `[2, 1, 0]` maps to three ones. Assigning one to every
 variable instead gives three different values. Check both cases against
-the scalar rows, including the normalized right-hand sides.
+the scalar rows, including their affine constants and right-hand sides.
 
 ```@example bridge
 function accepts(point)

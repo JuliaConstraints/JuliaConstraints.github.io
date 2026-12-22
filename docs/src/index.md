@@ -6,7 +6,7 @@ layout: home
 hero:
   name: "Julia Constraints"
   text: "Model Smoothly Decide Wisely"
-  tagline: A Toolkit for Constraint Programming
+  tagline: Constraint programming in Julia · Development documentation
   image:
     src: /logo.png
     alt: JuliaConstraints
@@ -47,6 +47,8 @@ features:
 <p><strong>Mirage Interactive</strong> leads the development of Julia Constraints.</p>
 
 <p>New to constraint programming? <a href="./cp/00_intro.html">Learn how constraints guide decisions</a>, then <a href="./constraints/30_getting_started.html">check all four schedules in Julia</a>.</p>
+
+<p>These guides follow the <strong>dev</strong> branches. Some examples use features that are not yet on General. <a href="./constraints/40_ecosystem.html#run-the-development-examples">Set up the examples</a> in a separate Julia environment.</p>
 
 <h2>Choose a starting point</h2>
 <p>Use each package independently or combine them. The <a href="./constraints/40_ecosystem.html">package guide</a> lists the inputs and results for each task. Browse the <a href="./constraints/40_constraint_models.html">model catalog</a> for ready-made examples.</p>

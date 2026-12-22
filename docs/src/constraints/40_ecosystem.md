@@ -51,3 +51,24 @@ for the destination-taking method.
 
 Use [PerfChecker](https://perfchecker.mirageinteractive.fr/) to measure setup separately
 from repeated calls. Check the returned values before comparing timings.
+
+## [Run the development examples](@id run-the-development-examples)
+
+For a single registered package, use Julia’s package manager as usual.
+For example, `import Pkg; Pkg.add("ConstraintExplorer")` installs the
+released version of ConstraintExplorer.
+
+To run all the examples on this site, use Julia 1.12 or later and the
+[documentation project](https://github.com/JuliaConstraints/JuliaConstraints.github.io/blob/main/docs/Project.toml).
+It selects the development branches together, so a newer interface does
+not get paired with an older solver.
+
+```sh
+git clone https://github.com/JuliaConstraints/JuliaConstraints.github.io.git
+cd JuliaConstraints.github.io
+julia --project=docs -e 'using Pkg; Pkg.instantiate()'
+julia --project=docs
+```
+
+This leaves your default Julia environment unchanged. To refresh the
+development branches later, run `import Pkg; Pkg.update()` in that project.

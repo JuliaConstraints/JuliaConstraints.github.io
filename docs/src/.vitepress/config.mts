@@ -17,6 +17,10 @@ export default defineConfig({
   markdown: {
     math: true,
     config(md) {
+      // CPE 0.8.0 emits an ESC byte for the start of the LaTeX existential quantifier.
+      md.core.ruler.before('normalize', 'cpe-exists', state => {
+        state.src = state.src.replace(/\u001bxists/g, '\\exists')
+      })
       md.use(tabsMarkdownPlugin),
       md.use(mathjax3),
       md.use(footnote)

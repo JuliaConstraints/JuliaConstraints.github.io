@@ -2,7 +2,7 @@
 
 We will check the four possible schedules from the [original instance](../cp/10_cp101.md).
 Use Julia with JuMP and ConstraintExplorer in the active environment.
-The example targets ConstraintExplorer 0.0.3.
+This example uses ConstraintExplorer 1.0 or later. Both packages are available from General.
 
 ## Declare the decisions
 

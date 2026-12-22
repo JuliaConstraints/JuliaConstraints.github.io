@@ -55,7 +55,7 @@ makedocs(;
         install_npm=get(ENV, "DOCS_EXTERNAL_NPM", "false") != "true",
         deploy_url="https://juliaconstraints.github.io/",
         description="Resources about Constraint Programming in Julia",
-        # build_vitepress=false
+        build_vitepress=get(ENV, "DOCS_EXTERNAL_NPM", "false") != "true",
     ),
     pages=[
         "Home" => "index.md",
@@ -146,10 +146,19 @@ makedocs(;
     warnonly=false,
 )
 
-get(ENV, "CI", "false") == "true" && deploydocs(;
-    repo="https://github.com/JuliaConstraints/JuliaConstraints.github.io",
-    target="build",
+if get(ENV, "DOCS_EXTERNAL_NPM", "false") == "true"
+    cd(@__DIR__) do
+        run(`npm run docs:build`)
+    end
+end
+
+isfile(joinpath(@__DIR__, "build", "1", "index.html")) || error("Missing VitePress output")
+
+get(ENV, "GITHUB_REF", "") == "refs/heads/main" && get(ENV, "CI", "false") == "true" && Documenter.deploydocs(;
+    repo="github.com/JuliaConstraints/JuliaConstraints.github.io.git",
+    target="build/1",
     branch="gh-pages",
     devbranch="main",
-    push_preview=true,
+    versions=["dev" => "dev"],
+    push_preview=false,
 )

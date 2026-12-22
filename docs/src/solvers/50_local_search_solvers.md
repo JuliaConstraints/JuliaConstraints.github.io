@@ -82,12 +82,8 @@ domains and nonlinear real expressions.
 
 ## Run a search
 
-Install the package in your application environment.
-
-```julia
-using Pkg
-Pkg.add("LocalSearchSolvers")
-```
+Use the [development environment](@ref run-the-development-examples)
+to run this example with the same packages as the guide.
 
 This example assigns four integer values between one and four. Their sum
 must be at least four, and we want the smallest feasible sum. Every initial
