@@ -68,6 +68,7 @@ mktempdir() do directory
     """
     project = dirname(Base.active_project())
     run(`$(Base.julia_cmd()) --startup-file=no --project=$project -e $script $file`)
+    nothing
 end
 ```
 
