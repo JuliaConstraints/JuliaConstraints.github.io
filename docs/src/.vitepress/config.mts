@@ -11,12 +11,16 @@ export default defineConfig({
   lastUpdated: true,
   cleanUrls: true,
   outDir: 'REPLACE_ME_DOCUMENTER_VITEPRESS', // This is required for MarkdownVitepress to work correctly...
-  head: [['link', { rel: 'icon', href: 'REPLACE_ME_DOCUMENTER_VITEPRESS_FAVICON' }]],
+  head: [['link', { rel: 'icon', href: '/logo.png' }]],
   ignoreDeadLinks: true,
 
   markdown: {
     math: true,
     config(md) {
+      // CPE 0.8.0 emits an ESC byte for the start of the LaTeX existential quantifier.
+      md.core.ruler.before('normalize', 'cpe-exists', state => {
+        state.src = state.src.replace(/\u001bxists/g, '\\exists')
+      })
       md.use(tabsMarkdownPlugin),
       md.use(mathjax3),
       md.use(footnote)
@@ -36,7 +40,7 @@ export default defineConfig({
     },
     nav: 'REPLACE_ME_DOCUMENTER_VITEPRESS',
     sidebar: 'REPLACE_ME_DOCUMENTER_VITEPRESS',
-    editLink: 'REPLACE_ME_DOCUMENTER_VITEPRESS',
+    editLink: { pattern: 'https://github.com/JuliaConstraints/JuliaConstraints.github.io/edit/main/docs/src/:path' },
     socialLinks: [
       { icon: 'github', link: 'REPLACE_ME_DOCUMENTER_VITEPRESS' }
     ],

@@ -1,8 +1,8 @@
 # ConstraintCommons.jl
 
-[ConstraintCommons.jl](https://github.com/JuliaConstraints/ConstraintCommons.jl) is an essential package within the *Julia Constraints* ecosystem designed to facilitate the development and interoperability of constraint programming solutions in Julia. It serves as a foundational layer that provides shared structures, abstract types, functions, and generic methods utilized by both basic feature packages and learning-oriented packages.
-
-Only advanced users or package developers are likely to use it. The package covers *parameters*, (regular) *languages*, `Core` or `Base` methods *extensions*, *sampling*, *extrema*, and *dictionaries*.
+ConstraintCommons provides shared operations for working with constraint
+parameters, sequences and samples. Use it directly to check whether a sequence
+follows a rule or to measure how many symbols need to change.
 
 ```@meta
 CurrentModule = ConstraintCommons
@@ -10,25 +10,38 @@ CurrentModule = ConstraintCommons
 
 ## Parameters
 
-This section of the package list or extract parameters based on the *XCSP3-core* specifications. Note that, for the foreseeable future, the default constraints specification will follow these specifications.
+Use the XCSP3 parameter names to identify which inputs a constraint accepts.
 
 ```@docs; canonical=false
 USUAL_CONSTRAINT_PARAMETERS
 extract_parameters
 ```
 
-### Performances
-
-```@raw html
-<div style="display: flex; justify-content: space-between;">
-  <img src="https://github.com/JuliaConstraints/Benchmarks/blob/main/ConstraintCommons/visuals/bench_evolution_parameters.png?raw=true" alt="Bench Evolution Parameters" style="width:48%;"/>
-  <img src="https://github.com/JuliaConstraints/Benchmarks/blob/main/ConstraintCommons/visuals/chair_evolution_parameters.png?raw=true" alt="Chair Evolution Parameters" style="width:48%;"/>
-</div>
-```
-
 ## Languages
 
-*XCSP3* considers two kinds of structure to recognize languages as core constraints: Automata, Multivalued Decision Diagrams (MMDs).
+A finite automaton reads a sequence one symbol at a time. Here the symbol
+`1` means a machine is idle. The schedule must leave it idle at the end.
+State 1 represents a busy machine and state 2 an idle one.
+
+```@example machine
+using ConstraintCommons
+edges = Dict((1, 0) => 1, (1, 1) => 2, (2, 0) => 1, (2, 1) => 2)
+machine = Automaton(edges, 1, [2])
+@assert accept(machine, [1, 0, 1])
+@assert !accept(machine, [1, 0, 0])
+@assert language_distance(machine, [1, 0, 0]) == 1
+```
+
+Changing the final symbol repairs the second schedule. Use `accept` for a
+yes-or-no check and `language_distance` to score repairs. A multivalued
+decision diagram (MDD) can also represent allowed sequences, with one
+layer per decision.
+
+The first distance call prepares storage. For a steady-state measurement,
+build the machine and input once, warm up the call and measure subsequent
+evaluations. The [PerfChecker guide](https://perfchecker.mirageinteractive.fr/)
+explains how to track time and allocations.
+
 
 ```@docs; canonical=false
 AbstractMultivaluedDecisionDiagram
@@ -37,25 +50,6 @@ AbstractAutomaton
 Automaton
 accept
 at_end
-```
-
-### Performances
-
-```@raw html
-<div style="display: flex; flex-wrap: wrap; justify-content: space-between;">
-  <div style="flex: 1 1 48%; margin: 1%;">
-    <img src="https://github.com/JuliaConstraints/Benchmarks/blob/main/ConstraintCommons/visuals/bench_evolution_automata.png?raw=true" alt="Bench Evolution Automata" style="width:100%;"/>
-  </div>
-  <div style="flex: 1 1 48%; margin: 1%;">
-    <img src="https://github.com/JuliaConstraints/Benchmarks/blob/main/ConstraintCommons/visuals/chair_evolution_automata.png?raw=true" alt="Chair Evolution Automata" style="width:100%;"/>
-  </div>
-  <div style="flex: 1 1 48%; margin: 1%;">
-    <img src="https://github.com/JuliaConstraints/Benchmarks/blob/main/ConstraintCommons/visuals/bench_evolution_diagrams.png?raw=true" alt="Bench Evolution Diagrams" style="width:100%;"/>
-  </div>
-  <div style="flex: 1 1 48%; margin: 1%;">
-    <img src="https://github.com/JuliaConstraints/Benchmarks/blob/main/ConstraintCommons/visuals/chair_evolution_diagrams.png?raw=true" alt="Chair Evolution Diagrams" style="width:100%;"/>
-  </div>
-</div>
 ```
 
 ## Extensions
@@ -68,72 +62,26 @@ consin
 consisempty
 ```
 
-### Performances
-
-```@raw html
-<div style="display: flex; flex-wrap: wrap; justify-content: space-between;">
-  <div style="flex: 1 1 48%; margin: 1%;">
-    <img src="https://github.com/JuliaConstraints/Benchmarks/blob/main/ConstraintCommons/visuals/bench_evolution_nothing.png?raw=true" alt="Bench Evolution Nothing" style="width:100%;"/>
-  </div>
-  <div style="flex: 1 1 48%; margin: 1%;">
-    <img src="https://github.com/JuliaConstraints/Benchmarks/blob/main/ConstraintCommons/visuals/chair_evolution_nothing.png?raw=true" alt="Chair Evolution Nothing" style="width:100%;"/>
-  </div>
-  <div style="flex: 1 1 48%; margin: 1%;">
-    <img src="https://github.com/JuliaConstraints/Benchmarks/blob/main/ConstraintCommons/visuals/bench_evolution_symbols.png?raw=true" alt="Bench Evolution Symbols" style="width:100%;"/>
-  </div>
-  <div style="flex: 1 1 48%; margin: 1%;">
-    <img src="https://github.com/JuliaConstraints/Benchmarks/blob/main/ConstraintCommons/visuals/chair_evolution_symbols.png?raw=true" alt="Chair Evolution Symbols" style="width:100%;"/>
-  </div>
-</div>
-```
-
 ## Sampling
 
-During our constraint learning processes, we use sampling to efficiently make partial exploration of search spaces. The following are some examples of sampling utilities.
+Use oversampling to increase the representation of selected examples in a training set.
 
 ```@docs; canonical=false
 oversample
 ```
 
-### Performances
-
-```@raw html
-<div style="display: flex; justify-content: space-between;">
-  <img src="https://github.com/JuliaConstraints/Benchmarks/blob/main/ConstraintCommons/visuals/bench_evolution_samplings.png?raw=true" alt="Bench Evolution" style="width:48%;"/>
-  <img src="https://github.com/JuliaConstraints/Benchmarks/blob/main/ConstraintCommons/visuals/chair_evolution_samplings.png?raw=true" alt="Chair Evolution" style="width:48%;"/>
-</div>
-```
-
 ## Extrema
 
-We need to compute the difference between extrema of various kind of collections in several situations.
+The spread of a collection is its maximum minus its minimum.
 
 ```@docs; canonical=false
 δ_extrema
 ```
 
-### Performances
-
-```@raw html
-<div style="display: flex; justify-content: space-between;">
-  <img src="https://github.com/JuliaConstraints/Benchmarks/blob/main/ConstraintCommons/visuals/bench_evolution_extrema.png?raw=true" alt="Bench Evolution" style="width:48%;"/>
-  <img src="https://github.com/JuliaConstraints/Benchmarks/blob/main/ConstraintCommons/visuals/chair_evolution_extrema.png?raw=true" alt="Chair Evolution" style="width:48%;"/>
-</div>
-```
-
 ## Dictionaries
 
-We provide the ever-useful `incsert!` function for dictionaries.
+Use `incsert!` to count occurrences by key.
 
 ```@docs; canonical=false
 incsert!
-```
-
-### Performances
-
-```@raw html
-<div style="display: flex; justify-content: space-between;">
-  <img src="https://github.com/JuliaConstraints/Benchmarks/blob/main/ConstraintCommons/visuals/bench_evolution_dictionaries.png?raw=true" alt="Bench Evolution" style="width:48%;"/>
-  <img src="https://github.com/JuliaConstraints/Benchmarks/blob/main/ConstraintCommons/visuals/chair_evolution_dictionaries.png?raw=true" alt="Chair Evolution" style="width:48%;"/>
-</div>
 ```

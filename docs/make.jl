@@ -2,8 +2,6 @@
 using Documenter
 using DocumenterVitepress
 
-# Pedrformance checking tools
-using PerfChecker
 
 # Constraints
 using ConstraintCommons
@@ -21,49 +19,61 @@ using ConstraintLearning
 # Solvers
 using LocalSearchSolvers
 using CBLS
-using ConstraintExplorer
+import XCSP3, ConstraintProgrammingExtensions, ConstraintExplorer
 
 # Meta-package
 using MetaStrategist
 
+# Exercise the same code displayed in each VitePress tab.
+function check_sudoku()
+    page = joinpath(@__DIR__, "src", "constraints", "00_intro.md")
+    blocks = collect(eachmatch(r"^```julia(?: \[(\w+)\])?\n(.*?)^```"ms, read(page, String)))
+    for interface in ("Native", "MOI", "JuMP")
+        parts = [m[2] for m in blocks if isnothing(m[1]) || m[1] == interface]
+        @assert length(parts) == 5
+        Base.include_string(Module(), join(parts, "\n"), page)
+        println("Sudoku verified with ", interface)
+    end
+end
+check_sudoku()
+
 makedocs(;
     modules=[
-        PerfChecker,
         ConstraintCommons, PatternFolds, ConstraintDomains, Constraints, ConstraintModels,
         CompositionalNetworks, QUBOConstraints, ConstraintsTranslator, ConstraintLearning,
-        LocalSearchSolvers, CBLS, ConstraintExplorer,
+        LocalSearchSolvers, CBLS, XCSP3, ConstraintProgrammingExtensions, ConstraintExplorer,
         MetaStrategist,
     ],
     authors="Julia Constraints et al.",
-    repo="https://github.com/JuliaConstraints/JuliaConstraints.github.io",
+    remotes=nothing,
     sitename="Julia Constraints",
     format=DocumenterVitepress.MarkdownVitepress(
         repo="https://github.com/JuliaConstraints/JuliaConstraints.github.io",
         devurl="dev",
+        devbranch="main",
+        inventory_version="dev",
+        install_npm=get(ENV, "DOCS_EXTERNAL_NPM", "false") != "true",
         deploy_url="https://juliaconstraints.github.io/",
         description="Resources about Constraint Programming in Julia",
-        # build_vitepress=false
+        build_vitepress=get(ENV, "DOCS_EXTERNAL_NPM", "false") != "true",
     ),
     pages=[
         "Home" => "index.md",
         "Constraint Programming" => [
-            "Part 1: Basics" => [
-                "Introduction" => "cp/00_intro.md",
-                "CP 101" => "cp/10_cp101.md",
-                "Optimization(s)?" => "cp/20_opt.md",
-                "Getting Started" => "cp/30_getting_started.md",
-                "Ecosystem" => "cp/40_ecosystem.md",
-            ],
-            "Part 2: Advanced" => [
-                "CP Techniques" => "cp/50_advanced.md",
-                "Applications" => "cp/60_applications.md",
-                "Models" => "cp/70_models.md",
-                "Tutorials&XP" => "cp/80_tuto_xp.md",
-                "Contributing" => "cp/90_contribution.md",
-            ],
+            "What is constraint programming?" => "cp/00_intro.md",
+            "Variables, domains and constraints" => "cp/10_cp101.md",
+            "Global constraints" => "cp/15_global.md",
+            "Propagation and search" => "cp/50_advanced.md",
+            "Feasibility and optimality" => "cp/20_opt.md",
+            "Resource scheduling" => "cp/60_applications.md",
+            "Equivalent formulations" => "cp/70_models.md",
         ],
         "Modeling Toolkit" => [
-            "Introduction" => "constraints/00_intro.md",
+            "Getting started" => [
+                "Choose a tool" => "constraints/40_ecosystem.md",
+                "Sudoku in native Julia, MOI and JuMP" => "constraints/00_intro.md",
+                "Enumerate a schedule" => "constraints/30_getting_started.md",
+            ],
             "Variables and Domains" => "constraints/10_variables_and_domains.md",
             "Constraints" => [
                 "Basics" => "constraints/20_constraints.md",
@@ -76,13 +86,22 @@ makedocs(;
                 "Graph Constraints" => "constraints/27_graph_constraints.md",
                 "Elementary Constraints" => "constraints/28_elementary_constraints.md",
             ],
-            "Model Catalog" => "constraints/40_constraint_models.md",
+            "Exchange and validation" => [
+                "XCSP3" => "constraints/41_xcsp3.md",
+                "MOI bridges" => "constraints/42_cpe.md",
+                "Testing and performance" => "constraints/80_tuto_xp.md",
+                "Contributing" => "constraints/90_contribution.md",
+            ],
             "Internals" => [
                 "ConstraintCommons.jl" => "constraints/60_constraint_commons.md",
                 "PatternFolds.jl" => "constraints/61_pattern_folds.md",
                 "ConstraintDomains.jl" => "constraints/62_constraint_domains.md",
                 "Constraints.jl" => "constraints/63_constraints_jl.md",
             ],
+        ],
+        "Model Catalog" => [
+            "Problem formulations" => "constraints/40_constraint_models.md",
+            "Academic timetabling" => "constraints/41_academic.md",
         ],
         "Learning" => [
             "Introduction" => "learning/00_intro.md",
@@ -115,26 +134,31 @@ makedocs(;
                 "MetaStrategist.jl" => "solvers/80_meta_strategist.md",
             ],
         ],
-        "Performance Checking" => [
-            "PerfChecker.jl" => "perf/00_perf_checker.md",
-            "Tutorial" => "perf/10_tutorial.md",
-            "Interface" => "perf/20_perf_interface.md",
-            "BenchmarkToolsExt" => "perf/30_benchmark_ext.md",
-            "ChairmarksExt" => "perf/40_chairmarks_ext.md",
-            "API" => "perf/90_api.md"
-        ],
         "API" => [
             "Public" => "api/00_public.md",
             "Full" => "api/10_full.md",
+            "ConstraintModels.jl" => "api/40_models.md",
+            "XCSP3.jl" => "api/20_xcsp3.md",
+            "ConstraintProgrammingExtensions.jl" => "api/30_cpe.md",
+            "Constraint bridges" => "api/31_bridges.md",
         ],
     ],
-    warnonly=true,
+    warnonly=false,
 )
 
-deploydocs(;
-    repo="https://github.com/JuliaConstraints/JuliaConstraints.github.io",
-    target="build",
+if get(ENV, "DOCS_EXTERNAL_NPM", "false") == "true"
+    cd(@__DIR__) do
+        run(`npm run docs:build`)
+    end
+end
+
+isfile(joinpath(@__DIR__, "build", "1", "index.html")) || error("Missing VitePress output")
+
+get(ENV, "GITHUB_REF", "") == "refs/heads/main" && get(ENV, "CI", "false") == "true" && Documenter.deploydocs(;
+    repo="github.com/JuliaConstraints/JuliaConstraints.github.io.git",
+    target="build/1",
     branch="gh-pages",
     devbranch="main",
-    push_preview=true,
+    versions=["dev" => "dev"],
+    push_preview=false,
 )

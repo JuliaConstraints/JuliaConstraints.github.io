@@ -28,20 +28,24 @@ constraints_parameters
 constraints_descriptions
 ```
 
-## Concepts, Error Functions, and QUBO matrices
+## Predicates and penalties
 
-One major use of this collection of usual constraint is to extract the `concept` or the error function (`error_f`) of a given constraint.
+A predicate answers whether an assignment satisfies a constraint. For
+example, `all_different` rejects both `[1, 1, 2]` and `[1, 1, 1]`.
 
 ```@docs; canonical=false
 concept
 ```
 
-Note that the error function is a finer estimation of how much a constraint is violated or not. By default, the `error_f` method simply return ``0.`` if the constraint is satisfied or ``1.`` otherwise.
-
-Efficient versions of `error_f` are either hand-coded or generated through `CompositionalNetworks.jl`.
+A penalty can distinguish these assignments. The `:pair_conflicts` profile
+counts equal pairs, so their scores are 1 and 3. The Boolean profile assigns
+both a score of 1. Both profiles return zero for `[1, 2, 3]`. A learned
+approximation can guide search while the predicate checks feasibility.
 
 ```@docs; canonical=false
-error_f
+penalty_f
 ```
 
-Finally, another use is to provide `QUBO` matrices of those usual constraints through `QUBOConstraints.jl`. The syntax and interface for this feature are still a work in progress.
+For binary quadratic models, QUBOConstraints provides encodings and
+decoding operations. Check feasibility on the original variables after
+decoding the result.

@@ -1,140 +1,62 @@
 # Learning QUBO matrices
 
-```@meta
-CurrentModule = QUBOConstraints
-```
-
 ## Interface
 
+Use `ConstraintLearning.qubo` to fit a penalty matrix. QUBOConstraints
+provides the encoding functions and the lower-level optimizer interface.
+
 ```@docs; canonical=false
-AbstractOptimizer
-train
+QUBOConstraints.AbstractOptimizer
+QUBOConstraints.train
+ConstraintLearning.qubo
 ```
 
 ## Examples with various optimizers
 
 ### Gradient Descent
 
-```julia
-struct GradientDescentOptimizer <: QUBOConstraints.AbstractOptimizer
-    binarization::Symbol
-    η::Float64
-    precision::Int
-    oversampling::Bool
+Penalize a pair of binary variables when both are set. With
+`penalty_space = :source`, the callback receives the original assignment.
+The optimizer uses the analytic derivative of the squared error with
+respect to the matrix. The callback itself need not be differentiable.
+
+```@example fitting
+using ConstraintLearning, QUBOConstraints
+rows = [[0, 0], [0, 1], [1, 0], [1, 1]]
+penalty(x) = x[1] * x[2]
+optimizer = QUBOGradientOptimizer(binarization = :none, η = 0.1, precision = 10)
+Q = qubo(rows, penalty; optimizer, penalty_space = :source)
+@assert size(Q) == (2, 2)
+[(target = penalty(x), prediction = x' * Q * x) for x in rows]
+```
+
+The scores above are predictions. Inspect them before using the fitted
+matrix, especially if their scale matters.
+
+### One-hot least squares
+
+The same four assignments provide a complete training set for a two-variable
+one-hot fit. Here the exact fit reproduces every training target. This
+guarantee applies to valid encodings of the observed rows.
+
+```@example fitting
+fit = qubo(rows, penalty; optimizer = QUBOOneHotLeastSquaresOptimizer(),
+    penalty_space = :source)
+@assert size(fit) == (4, 4)
+for x in rows
+    bits = binarize(x, 2)
+    @assert bits' * fit * bits == penalty(x)
 end
+fit
+```
 
-function GradientDescentOptimizer(;
-    binarization = :one_hot,
-    η = .001,
-    precision = 5,
-    oversampling = false,
-)
-    return GradientDescentOptimizer(binarization, η, precision, oversampling)
-end
-
-
-predict(x, Q) = transpose(x) * Q * x
-
-loss(x, y, Q) = (predict(x, Q) .-y).^2
-
-function make_df(X, Q, penalty, binarization, domains)
-    df = DataFrame()
-    for (i,x) in enumerate(X)
-        if i == 1
-            df = DataFrame(transpose(x), :auto)
-        else
-            push!(df, transpose(x))
-        end
-    end
-
-    dim = length(df[1,:])
-
-    if binarization == :none
-        df[!,:penalty] = map(r -> penalty(Vector(r)), eachrow(df))
-        df[!,:predict] = map(r -> predict(Vector(r), Q), eachrow(df[:, 1:dim]))
-    else
-        df[!,:penalty] = map(
-            r -> penalty(binarize(Vector(r), domains; binarization)),
-            eachrow(df)
-        )
-        df[!,:predict] = map(
-            r -> predict(binarize(Vector(r), domains; binarization), Q),
-            eachrow(df[:, 1:dim])
-        )
-    end
-
-    min_false = minimum(
-        filter(:penalty => >(minimum(df[:,:penalty])), df)[:,:predict];
-        init = typemax(Int)
-    )
-    df[!,:shifted] = df[:,:predict] .- min_false
-    df[!,:accurate] = df[:, :penalty] .* df[:,:shifted] .≥ 0.
-
-    return df
-end
-
-function preliminaries(X, domains, binarization)
-    if binarization==:none
-        n = length(first(X))
-        return X, zeros(n,n)
-    else
-        Y = map(x -> collect(binarize(x, domains; binarization)), X)
-        n = length(first(Y))
-        return Y, zeros(n,n)
-    end
-end
-
-function preliminaries(X, _)
-    n = length(first(X))
-    return X, zeros(n,n)
-end
-
-function train!(Q, X, penalty, η, precision, X_test, oversampling, binarization, domains)
-    θ = params(Q)
-    try
-        penalty(first(X))
-    catch e
-        if isa(e, UndefKeywordError)
-            penalty = (x; dom_size = δ_extrema(Iterators.flatten(X)))-> penalty(x; dom_size)
-        else
-            throw(e)
-        end
-    end
-    for x in (oversampling ? oversample(X, penalty) : X)
-        grads = gradient(() -> loss(x, penalty(x), Q), θ)
-        Q .-= η * grads[Q]
-    end
-
-    Q[:,:] = round.(precision*Q)
-
-    df = make_df(X_test, Q, penalty, binarization, domains)
-    return pretty_table(describe(df[!, [:penalty, :predict, :shifted, :accurate]]))
-end
-
-function train(
-    X,
-    penalty,
-    domains::Vector{D};
-    optimizer = GradientDescentOptimizer(),
-    X_test = X,
-) where {D <: DiscreteDomain}
-    Y, Q = preliminaries(X, domains, optimizer.binarization)
-    train!(
-        Q, Y, penalty, optimizer.η, optimizer.precision, X_test,
-        optimizer.oversampling, optimizer.binarization, domains
-    )
-    return Q
-end
-
-function train(
-    X,
-    penalty,
-    dom_stuff = nothing;
-    optimizer = GradientDescentOptimizer(),
-    X_test = X,
-)
-    return train(X, penalty, to_domains(X, dom_stuff); optimizer, X_test)
-end
+```@docs; canonical=false
+ConstraintLearning.QUBOGradientOptimizer
+ConstraintLearning.QUBOOneHotLeastSquaresOptimizer
 ```
 
 ### Constraint-based Local Search
+
+For network learning with a local-search optimizer, see
+[ConstraintLearning.jl](90_constraint_learning.md). The QUBO examples above
+only fit and evaluate a matrix.

@@ -32,11 +32,9 @@ model = Model(CBLS.Optimizer)
 @variable(model, 1≤X[1:5]≤5, Int)
 @constraint(model, X in Maximum(; op = ==, val = 5))
 optimize!(model)
-@info "Maximum" value.(X)
-```
-
-```julia [MOI]
-# TODO: How to handle intention in JuMP/MOI
+if has_values(model)
+    @info "Maximum" value.(X)
+end
 ```
 
 :::
@@ -69,13 +67,11 @@ model = Model(CBLS.Optimizer)
 @variable(model, 1≤X[1:5]≤5, Int)
 @constraint(model, X in Minimum(; op = ==, val = 3))
 JuMP.optimize!(model)
-@info "Minimum" value.(X)
+if has_values(model)
+    @info "Minimum" value.(X)
+end
 
 # Note that this example gives a solution for the minimum constraint.
-```
-
-```julia [MOI]
-# TODO: How to handle intention in JuMP/MOI
 ```
 
 :::
@@ -115,11 +111,9 @@ model = Model(CBLS.Optimizer)
 @constraint(model, Y in Element(; id = 1, val = 1))
 @constraint(model, Z in Element(; id = 2, val = 2))
 JuMP.optimize!(model)
-@info "Element" value.(X) value.(Y) value.(Z)
-```
-
-```julia [MOI]
-# TODO: How to handle intention in JuMP/MOI
+if has_values(model)
+    @info "Element" value.(X) value.(Y) value.(Z)
+end
 ```
 
 :::
@@ -160,11 +154,9 @@ model = Model(CBLS.Optimizer)
 @constraint(model, Y in CBLS.Channel(; dim = 2))
 @constraint(model, Z in CBLS.Channel(; id = 3))
 JuMP.optimize!(model)
-@info "Channel" value.(X) value.(Y) value.(Z)
-```
-
-```julia [MOI]
-# TODO: How to handle intention in JuMP/MOI
+if has_values(model)
+    @info "Channel" value.(X) value.(Y) value.(Z)
+end
 ```
 
 :::

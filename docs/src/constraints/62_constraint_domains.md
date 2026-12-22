@@ -1,12 +1,39 @@
-# ConstraintDomains.jl: Defining Variables and Exploring Domains
+# ConstraintDomains.jl
 
 ```@meta
 CurrentModule = ConstraintDomains
 ```
 
-*ConstraintDomains.jl* is the standard way to define variables and explore domains in the *Julia Constraints* ecosystem. This package can be used to specify both discrete and continuous domains. Explorations features are primarily related to learning about constraints, aka constraint learning.
+A domain specifies the values a variable may take. A discrete domain can
+represent a choice of shifts. A continuous domain can represent the time
+a job starts. Checking a value against its domain is independent of
+checking constraints between variables.
 
-Most users should use it through JuMP/MOI interfaces.
+## Repeated sampling
+
+```@example sampling
+using ConstraintDomains, Random
+layout = prepare_domains(Int, (domain(1:5), domain(8:16)))
+rng = Xoshiro(42)
+draw = sample_domains!(rng, layout)
+@assert accepts_assignment(layout, draw)
+```
+
+The next automatic draw overwrites the borrowed vector. Copy it to retain a snapshot. For concurrent draws on one unchanged layout, supply an independent destination and RNG per task.
+
+When comparing samplers, measure the first draw separately. For repeated draws,
+prepare the layout once, warm it up and measure `sample_domains!(rng, layout)`.
+Include a copy in the measurement only if your application retains each draw.
+See the [PerfChecker guide](https://perfchecker.mirageinteractive.fr/guide/overview.html)
+for configuring a measurement.
+
+```@docs; canonical=false
+PreparedDomains
+prepare_domains
+sample_domains!
+accepts_assignment
+replace_domain!
+```
 
 ## Commons
 
@@ -25,17 +52,7 @@ to_domains
 Base.in
 Base.rand
 Base.isempty
-Base.rand
 Base.string
-```
-
-### Performances
-
-```@raw html
-<div style="display: flex; justify-content: space-between;">
-  <img src="https://github.com/JuliaConstraints/Benchmarks/blob/main/ConstraintDomains/visuals/bench_evolution_common.png?raw=true" alt="Bench Evolution Common" style="width:48%;"/>
-  <img src="https://github.com/JuliaConstraints/Benchmarks/blob/main/ConstraintDomains/visuals/chair_evolution_common.png?raw=true" alt="Chair Evolution Common" style="width:48%;"/>
-</div>
 ```
 
 ## Continuous
@@ -48,7 +65,6 @@ domain_size
 merge_domains
 intersect_domains
 intersect_domains!
-size
 ```
 
 ### Extension to Base module
@@ -58,15 +74,6 @@ Base.length
 Base.rand
 Base.in
 Base.string
-```
-
-### Performances
-
-```@raw html
-<div style="display: flex; justify-content: space-between;">
-  <img src="https://github.com/JuliaConstraints/Benchmarks/blob/main/ConstraintDomains/visuals/bench_evolution_continuous.png?raw=true" alt="Bench Evolution Continuous" style="width:48%;"/>
-  <img src="https://github.com/JuliaConstraints/Benchmarks/blob/main/ConstraintDomains/visuals/chair_evolution_continuous.png?raw=true" alt="Chair Evolution Continuous" style="width:48%;"/>
-</div>
 ```
 
 ## Discrete
@@ -81,7 +88,6 @@ domain_size
 add!
 merge_domains
 intersect_domains
-size
 ```
 
 ### Extension to Base module
@@ -95,15 +101,6 @@ Base.in
 Base.string
 ```
 
-### Performances
-
-```@raw html
-<div style="display: flex; justify-content: space-between;">
-  <img src="https://github.com/JuliaConstraints/Benchmarks/blob/main/ConstraintDomains/visuals/bench_evolution_discrete.png?raw=true" alt="Bench Evolution Discrete" style="width:48%;"/>
-  <img src="https://github.com/JuliaConstraints/Benchmarks/blob/main/ConstraintDomains/visuals/chair_evolution_discrete.png?raw=true" alt="Chair Evolution Discrete" style="width:48%;"/>
-</div>
-```
-
 ## General
 
 ```@docs; canonical=false
@@ -113,20 +110,16 @@ Base.convert
 
 ## Exploration
 
+Complete exploration visits the product of the domains. Sampling can
+reduce the work, but a sample containing no solution cannot establish
+infeasibility. The [ConstraintExplorer example](../solvers/40_constraint_explorer.md)
+shows how to check specific assignments in JuMP.
+
 ```@docs; canonical=false
 Explorer
 ExploreSettings
 explore!
 explore
-```
-
-### Performances
-
-```@raw html
-<div style="display: flex; justify-content: space-between;">
-  <img src="https://github.com/JuliaConstraints/Benchmarks/blob/main/ConstraintDomains/visuals/bench_evolution_explore.png?raw=true" alt="Bench Evolution Exploration" style="width:48%;"/>
-  <img src="https://github.com/JuliaConstraints/Benchmarks/blob/main/ConstraintDomains/visuals/chair_evolution_explore.png?raw=true" alt="Chair Evolution Exploration" style="width:48%;"/>
-</div>
 ```
 
 ## Parameters

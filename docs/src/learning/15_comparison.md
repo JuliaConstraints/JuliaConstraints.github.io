@@ -4,35 +4,32 @@
 CurrentModule = CompositionalNetworks
 ```
 
-Some text to describe the comparison layer within usual ICNs.
+The final layer converts the aggregated value to a scalar score. Use an
+identity comparison for a quantity that already represents a penalty.
 
 ## List of comparisons
 
-List the possible parameters and how it affects the comparison.
-
 ### Non-parametric
 
-```@docs; canonical=false
-co_identity
-co_euclidean
-co_abs_diff_var_vars
-co_var_minus_vars
-co_vars_minus_var
+```@example comparison
+using CompositionalNetworks
+@assert Comparison.fn.id(3) == 3
+keys(Comparison.fn)
 ```
 
 ### Param: `:val`
 
-```@docs; canonical=false
-co_abs_diff_var_val
-co_var_minus_val
-co_val_minus_var
-co_euclidean_val
-```
+For a target of five, an observed count of three satisfies an upper bound
+but falls two short of equality.
 
+```@example comparison
+@assert Comparison.fn.condition_residual(3; op = (<=), val = 5) == 0
+@assert Comparison.fn.condition_residual(3; op = (==), val = 5) == 2
+Comparison.fn.abs_val(3; val = 5)
+```
 
 ### Layer generation
 
 ```@docs; canonical=false
-make_comparisons
-comparison_layer
+Comparison
 ```

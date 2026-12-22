@@ -38,11 +38,9 @@ model = Model(CBLS.Optimizer)
 @constraint(model, X in Sum(; op = ==, val = 15))
 @constraint(model, Y in Sum(; op = <=, val = 10))
 JuMP.optimize!(model)
-@info "Sum" value.(X) value.(Y)
-```
-
-```julia [MOI]
-# TODO: How to handle intention in JuMP/MOI
+if has_values(model)
+    @info "Sum" value.(X) value.(Y)
+end
 ```
 
 :::
@@ -92,11 +90,9 @@ model = Model(CBLS.Optimizer)
 @constraint(model, X_at_most in AtMost(vals = [1, 2], val = 1))
 @constraint(model, X_exactly in Exactly(vals = [1, 2], val = 2))
 JuMP.optimize!(model)
-@info "Count" value.(X) value.(X_at_least) value.(X_at_most) value.(X_exactly)
-```
-
-```julia [MOI]
-# TODO: How to handle intention in JuMP/MOI
+if has_values(model)
+    @info "Count" value.(X) value.(X_at_least) value.(X_at_most) value.(X_exactly)
+end
 ```
 
 :::
@@ -136,11 +132,9 @@ model = Model(CBLS.Optimizer)
 @constraint(model, Y in NValues(; op = ==, val = 2))
 @constraint(model, Z in NValues(; op = <=, val = 5, vals = [1, 2]))
 JuMP.optimize!(model)
-@info "NValues" value.(X) value.(Y) value.(Z)
-```
-
-```julia [MOI]
-# TODO: How to handle intention in JuMP/MOI
+if has_values(model)
+    @info "NValues" value.(X) value.(Y) value.(Z)
+end
 ```
 
 :::
@@ -183,11 +177,9 @@ model = Model(CBLS.Optimizer)
 @constraint(model, Y in CardinalityOpen(; vals = [2 0 1; 5 1 3; 10 2 3]))
 @constraint(model, Z in CardinalityClosed(; vals = [2 0 1; 5 1 3; 10 2 3]))
 JuMP.optimize!(model)
-@info "Cardinality" value.(X) value.(Y) value.(Z)
-```
-
-```julia [MOI]
-# TODO: How to handle intention in JuMP/MOI
+if has_values(model)
+    @info "Cardinality" value.(X) value.(Y) value.(Z)
+end
 ```
 
 :::

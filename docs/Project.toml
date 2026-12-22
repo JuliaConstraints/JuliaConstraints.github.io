@@ -1,9 +1,13 @@
 [deps]
+ConstraintExplorer = "798c8aff-73f8-4b88-855c-426d3d936206"
+JuMP = "4076af6c-e467-56ae-b986-b466b2749572"
+MathOptInterface = "b8f27783-ece8-5eb3-8dc8-9495eed66fee"
 CBLS = "a3809bfe-37bb-4d48-a667-bac4c6be8d90"
+ConstraintProgrammingExtensions = "b65d079e-ed98-51d9-b0db-edee61a5c5f8"
+XCSP3 = "bb10fa4c-83a6-4385-9a0a-8a86edc06950"
 CompositionalNetworks = "4b67e4b5-442d-4ef5-b760-3f5df3a57537"
 ConstraintCommons = "e37357d9-0691-492f-a822-e5ea6a920954"
 ConstraintDomains = "5800fd60-8556-4464-8d61-84ebf7a0bedb"
-ConstraintExplorer = "798c8aff-73f8-4b88-855c-426d3d936206"
 ConstraintLearning = "4bd09668-9077-4be7-adc9-6307a490e6df"
 ConstraintModels = "841a6ec5-cac3-4c42-9a0a-4b21c9553698"
 Constraints = "30f324ab-b02d-43f0-b619-e131c61659f7"
@@ -13,21 +17,43 @@ DocumenterVitepress = "4710194d-e776-4893-9690-8d956a29c365"
 LocalSearchSolvers = "2b10edaa-728d-4283-ac71-07e312d6ccf3"
 MetaStrategist = "989f9ba8-86ac-4138-b458-047055bae907"
 PatternFolds = "c18a7f1d-76ad-4ce4-950d-5419b888513b"
-PerfChecker = "6309bf6b-a531-4b08-891e-8ee981e5c424"
 QUBOConstraints = "110b7fcc-6942-4061-a625-86e03d1de7cf"
 
 [sources]
-CBLS = {url = "https://github.com/JuliaConstraints/CBLS.jl"}
-CompositionalNetworks = {url = "https://github.com/JuliaConstraints/CompositionalNetworks.jl"}
-ConstraintCommons = {url = "https://github.com/JuliaConstraints/ConstraintCommons.jl"}
-ConstraintDomains = {url = "https://github.com/JuliaConstraints/ConstraintDomains.jl"}
-ConstraintExplorer = {url = "https://github.com/JuliaConstraints/ConstraintExplorer.jl"}
-ConstraintLearning = {url = "https://github.com/JuliaConstraints/ConstraintLearning.jl"}
-ConstraintModels = {url = "https://github.com/JuliaConstraints/ConstraintModels.jl"}
-Constraints = {url = "https://github.com/JuliaConstraints/Constraints.jl"}
-ConstraintsTranslator = {url = "https://github.com/JuliaConstraints/ConstraintsTranslator.jl"}
-LocalSearchSolvers = {url = "https://github.com/JuliaConstraints/LocalSearchSolvers.jl"}
-MetaStrategist = {url = "https://github.com/JuliaConstraints/MetaStrategist.jl"}
-PatternFolds = {url = "https://github.com/JuliaConstraints/PatternFolds.jl"}
-PerfChecker = {url = "https://github.com/JuliaConstraints/PerfChecker.jl"}
-QUBOConstraints = {url = "https://github.com/JuliaConstraints/QUBOConstraints.jl"}
+CBLS = {url = "https://github.com/JuliaConstraints/CBLS.jl.git", rev = "dev"}
+CompositionalNetworks = {url = "https://github.com/JuliaConstraints/CompositionalNetworks.jl.git", rev = "dev"}
+ConstraintCommons = {url = "https://github.com/JuliaConstraints/ConstraintCommons.jl.git", rev = "dev"}
+ConstraintDomains = {url = "https://github.com/JuliaConstraints/ConstraintDomains.jl.git", rev = "dev"}
+ConstraintExplorer = {url = "https://github.com/JuliaConstraints/ConstraintExplorer.jl.git", rev = "dev"}
+ConstraintLearning = {url = "https://github.com/JuliaConstraints/ConstraintLearning.jl.git", rev = "dev"}
+ConstraintModels = {url = "https://github.com/JuliaConstraints/ConstraintModels.jl.git", rev = "dev"}
+ConstraintProgrammingExtensions = {url = "https://github.com/JuliaConstraints/ConstraintProgrammingExtensions.jl.git", rev = "dev"}
+Constraints = {url = "https://github.com/JuliaConstraints/Constraints.jl.git", rev = "dev"}
+ConstraintsTranslator = {url = "https://github.com/JuliaConstraints/ConstraintsTranslator.jl.git", rev = "dev"}
+LocalSearchSolvers = {url = "https://github.com/JuliaConstraints/LocalSearchSolvers.jl.git", rev = "dev"}
+MetaStrategist = {url = "https://github.com/JuliaConstraints/MetaStrategist.jl.git", rev = "dev"}
+PatternFolds = {url = "https://github.com/JuliaConstraints/PatternFolds.jl.git", rev = "dev"}
+QUBOConstraints = {url = "https://github.com/JuliaConstraints/QUBOConstraints.jl.git", rev = "dev"}
+XCSP3 = {url = "https://github.com/JuliaConstraints/XCSP3.jl.git", rev = "dev"}
+
+[compat]
+CBLS = "1"
+CompositionalNetworks = "1"
+ConstraintCommons = "1"
+ConstraintDomains = "1"
+ConstraintExplorer = "1"
+ConstraintLearning = "1"
+ConstraintModels = "1"
+ConstraintProgrammingExtensions = "0.8"
+Constraints = "1"
+ConstraintsTranslator = "1"
+LocalSearchSolvers = "1"
+MetaStrategist = "1"
+PatternFolds = "1"
+QUBOConstraints = "1"
+XCSP3 = "1"
+Documenter = "1"
+DocumenterVitepress = "0.3"
+JuMP = "1"
+MathOptInterface = "1"
+julia = "1.12"

@@ -42,11 +42,9 @@ model = Model(CBLS.Optimizer)
 @constraint(model,
     Z in Cumulative(; pair_vars = [3 2 5 4 2; 1 2 1 1 3], op = <, val = 5))
 JuMP.optimize!(model)
-@info "Cumulative" value.(X) value.(Y) value.(Z)
-```
-
-```julia [MOI]
-# TODO: How to handle intention in JuMP/MOI
+if has_values(model)
+    @info "Cumulative" value.(X) value.(Y) value.(Z)
+end
 ```
 
 :::
@@ -74,7 +72,7 @@ c = x -> Constraints.xcsp_no_overlap(
 )
 
 @info c([1, 3, 10])
-@info c([2, 1, 4, 3])
+@info c([2, 1, 4])
 ```
 
 ```julia [JuMP]
@@ -89,11 +87,9 @@ model = Model(CBLS.Optimizer)
 @constraint(model,
     Z in NoOverlap(; pair_vars = [2, 4, 1, 4, 2, 3, 5, 1, 2, 3, 3, 2], dim = 3))
 JuMP.optimize!(model)
-@info "NoOverlap" value.(X) value.(Y) value.(Z)
-```
-
-```julia [MOI]
-# TODO: How to handle intention in JuMP/MOI
+if has_values(model)
+    @info "NoOverlap" value.(X) value.(Y) value.(Z)
+end
 ```
 
 :::
